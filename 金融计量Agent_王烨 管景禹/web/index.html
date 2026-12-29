@@ -1,0 +1,227 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>金融计量 Agent</title>
+<script>
+// 纯文本显示模式：不加载任何渲染库（marked / KaTeX 全部不需要）。
+// 公式由服务器在返回前转成可读算式，浏览器只负责显示字符，因此
+// 离线、缓存旧页面、字体缺失、代码页错乱等环境都不会出现 \frac 这类原文。
+window.addEventListener("DOMContentLoaded", function(){
+  var bar = document.createElement("div");
+  bar.id = "diag";
+  bar.style.cssText = "padding:6px 16px;font-size:12px;font-family:Consolas,monospace;background:#e8f5e9;color:#1b5e20";
+  bar.textContent = "[显示模式] 纯文本算式 · 零依赖 · 公式已转为可读符号与数字代入过程";
+  document.body.insertBefore(bar, document.body.firstChild);
+});
+</script>
+<style>
+  :root{--bg:#f7f8fa;--panel:#fff;--line:#e6e8eb;--text:#1d2129;--sub:#86909c;--pri:#2f6fed;--code:#282c34}
+  *{box-sizing:border-box}
+  body{margin:0;height:100vh;display:flex;flex-direction:column;background:var(--bg);color:var(--text);font:14px/1.6 "Microsoft YaHei",sans-serif}
+  header{display:flex;align-items:center;gap:8px;padding:12px 16px;background:var(--panel);border-bottom:1px solid var(--line)}
+  .brand{font-weight:600;font-size:15px;margin-right:auto}
+  .tab{padding:6px 14px;border:1px solid var(--line);border-radius:16px;cursor:pointer;color:var(--sub);background:var(--panel);font-size:13px}
+  .tab.on{background:var(--pri);border-color:var(--pri);color:#fff}
+  main{flex:1;overflow-y:auto;padding:20px;display:flex;flex-direction:column;gap:14px}
+  .hint{color:var(--sub);text-align:center;margin:auto;max-width:620px;line-height:1.9}
+  .msg{max-width:80%;padding:10px 14px;border-radius:12px;word-break:break-word}
+  .msg p{margin:6px 0}
+  .msg ul,.msg ol{margin:6px 0;padding-left:22px}
+  .msg table{border-collapse:collapse;margin:8px 0;font-size:13px}
+  .msg th,.msg td{border:1px solid var(--line);padding:5px 9px;text-align:left}
+  .msg th{background:#f2f3f5}
+  .msg code{background:#f2f3f5;padding:1px 5px;border-radius:4px;font:12px Consolas,monospace}
+  .msg .ln{white-space:pre-wrap}
+  .msg .ln.hd{font-weight:600;margin:8px 0 2px}
+  .msg .ln.eq{font-family:Consolas,"Microsoft YaHei",monospace}
+  .user{align-self:flex-end;background:var(--pri);color:#fff;border-bottom-right-radius:2px}
+  .assistant{align-self:flex-start;background:var(--panel);border:1px solid var(--line);border-bottom-left-radius:2px}
+  details{margin-top:8px;background:#fbfbfc;border:1px solid var(--line);border-radius:8px;padding:6px 10px}
+  summary{cursor:pointer;color:var(--sub);font-size:12px}
+  pre{margin:8px 0;padding:10px;background:var(--code);color:#dcdfe4;border-radius:6px;overflow-x:auto;font:12px/1.5 Consolas,monospace;white-space:pre-wrap}
+  footer{display:flex;gap:8px;padding:12px 16px;background:var(--panel);border-top:1px solid var(--line)}
+  textarea{flex:1;resize:none;padding:10px 12px;border:1px solid var(--line);border-radius:10px;outline:none;font:inherit;max-height:140px}
+  textarea:focus{border-color:var(--pri)}
+  button{padding:0 22px;border:none;border-radius:10px;background:var(--pri);color:#fff;cursor:pointer;font:inherit}
+  button:disabled{opacity:.5;cursor:not-allowed}
+  .ghost{background:var(--panel);color:var(--sub);border:1px solid var(--line);padding:6px 12px;font-size:12px;border-radius:16px}
+  .ghost:hover{color:var(--pri);border-color:var(--pri)}
+  .katex-display{margin:8px 0;overflow-x:auto;overflow-y:hidden;padding:2px 0}
+</style>
+</head>
+<body>
+<header>
+  <div class="brand">金融计量 Agent</div>
+  <button class="tab on" data-mode="answer">答题</button>
+  <button class="tab" data-mode="paper">论文</button>
+  <button class="tab" data-mode="eval">评测</button>
+  <button class="ghost" id="export" title="把当前对话导出为 Markdown 文件">导出对话</button>
+</header>
+<main id="chat">
+  <div class="hint">选择模式后提问。<br>
+  答题：输入金融计量问题。论文：输入研究问题生成七阶段计划。评测：点"评测"按钮跑题库正确率。</div>
+</main>
+<footer>
+  <textarea id="input" rows="1" placeholder="输入问题，Enter 发送，Shift+Enter 换行"></textarea>
+  <button id="send">发送</button>
+</footer>
+<script>
+const $=s=>document.querySelector(s);
+const esc=s=>String(s).replace(/[&<>]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;'}[c]));
+let mode="answer",history=[],busy=false,chatLog=[];
+document.querySelectorAll('.tab').forEach(t=>t.onclick=()=>{
+  document.querySelectorAll('.tab').forEach(x=>x.classList.remove('on'));
+  t.classList.add('on'); mode=t.dataset.mode;
+  $("#input").placeholder = mode==="eval" ? "输入最多评测几题（如 5），留空跑全部" : "输入问题，Enter 发送";
+});
+async function api(url,opt){const r=await fetch(url,opt);const d=await r.json();if(!r.ok)throw new Error(d.error||"HTTP "+r.status);return d;}
+// 前端兜底清洗：与服务端 textclean.py 同思路，把残留的 LaTeX / Markdown
+// 标记翻译成可读字符。主力清洗在服务端（对任何版本的页面都生效），
+// 这一层只是双保险，保证即使返回原文也不会出现 \frac 这类代码。
+function plainText(t){
+  t=String(t==null?"":t);
+  var SYM={sigma:"σ",Sigma:"Σ",sum:"Σ",prod:"Π",alpha:"α",beta:"β",gamma:"γ",delta:"δ",theta:"θ",lambda:"λ",mu:"μ",pi:"π",rho:"ρ",epsilon:"ε",varepsilon:"ε",phi:"φ",omega:"ω",tau:"τ",chi:"χ",infty:"∞",partial:"∂",nabla:"∇",times:"×",cdot:"·",div:"÷",pm:"±",mp:"∓",approx:"≈",neq:"≠",leq:"≤",geq:"≥",equiv:"≡",sim:"∼",propto:"∝",in:"∈",notin:"∉",subset:"⊂",cup:"∪",cap:"∩",degree:"°",ldots:"…",dots:"…",cdots:"⋯",rightarrow:"→",leftarrow:"←",Rightarrow:"⇒",to:"→",land:"∧",lor:"∨",neg:"¬",quad:" ",qquad:"  ",left:"",right:"",big:"",Big:""};
+  var SUP={"0":"⁰","1":"¹","2":"²","3":"³","4":"⁴","5":"⁵","6":"⁶","7":"⁷","8":"⁸","9":"⁹","n":"ⁿ","i":"ⁱ","+":"⁺","-":"⁻"};
+  // 由内向外反复消解：包裹命令 / 根号 / 上下标组合 / 分式（支持嵌套）
+  for(var i=0;i<8;i++){
+    var n=t
+      .replace(/\\(?:text|mathrm|mathbf|mathit|mathsf|mathtt|operatorname|mathbb|mathcal|boldsymbol|boxed|emph)\{([^{}]*)\}/g,"$1")
+      .replace(/\\sqrt\{([^{}]*)\}/g,"√($1)")
+      .replace(/\\(?:bar|overline)\{([^{}]*)\}/g,"$1\u0304")
+      .replace(/\\hat\{([^{}]*)\}/g,"$1\u0302")
+      .replace(/\\vec\{([^{}]*)\}/g,"$1\u20d7")
+      .replace(/_\{([^{}]*)\}/g,"_$1")
+      .replace(/\^\{([^{}]*)\}/g,"^($1)")
+      .replace(/\\frac\{([^{}]*)\}\{([^{}]*)\}/g,"($1)/($2)");
+    if(n===t)break; t=n;
+  }
+  t=t.replace(/\\([A-Za-z]+)/g,function(m,k){return Object.prototype.hasOwnProperty.call(SYM,k)?SYM[k]:"";});
+  t=t.replace(/\\%/g,"%").replace(/\\_/g,"_").replace(/\\&/g,"&")
+     .replace(/\\\{/g,"{").replace(/\\\}/g,"}").replace(/\\\\/g," ");
+  t=t.replace(/\^\{(\+?-?\w+)\}/g,"^($1)")
+     .replace(/\^([0-9ni+\-])/g,function(m,c){return SUP[c]||("^"+c);})
+     .replace(/_\{([^{}]*)\}/g,"_$1");
+  t=t.replace(/\\\[|\\\]|\\\(|\\\)|\$\$/g," ")
+     .replace(/\$/g,"").replace(/\\%/g,"%");
+  t=t.replace(/^\s{0,3}#{1,6}\s*/gm,"").replace(/^\s{0,3}(?:---+|\*\*\*+)\s*$/gm,"")
+     .replace(/\*\*|__/g,"").replace(/^\s*\*\s+/gm,"- ");
+  t=t.replace(/[{}]/g,"").replace(/[ \t]+\n/g,"\n").replace(/\n{3,}/g,"\n\n");
+  return t.trim();
+}
+// 纯文本渲染：逐行转义后显示，不解析 HTML/Markdown，不调用任何外部库。
+// 中文序号行加粗做层次，等号/算式行用等宽字体保持对齐。
+function render(el,text){
+  var lines=plainText(text).split("\n"), html="";
+  var hd=/^\s*(?:[一二三四五六七八九十]+、|（[一二三四五六七八九十]+）|\d+[.、)]\s*)/;
+  for(var i=0;i<lines.length;i++){
+    var s=lines[i], cls="ln";
+    if(hd.test(s) && s.length<44) cls+=" hd";
+    else if(/[=＝≈≤≥×÷√Σσ²]/.test(s)) cls+=" eq";
+    html+='<div class="'+cls+'">'+(esc(s)||"&nbsp;")+'</div>';
+  }
+  el.innerHTML=html;
+}
+function bubble(role,text,steps){const el=document.createElement("div");el.className="msg "+role;
+  if(role==="assistant"){render(el,text);}else{el.textContent=text;}
+  if(steps&&steps.length){const box=document.createElement("details");let h="<summary>工具执行过程（"+steps.length+" 步）</summary>";
+    for(const s of steps){h+="<pre>工具: "+esc(s.tool)+"\n参数: "+esc(JSON.stringify(s.args))+"</pre><pre>"+esc(JSON.stringify(s.result))+"</pre>";}
+    box.innerHTML=h;el.appendChild(box);}
+  $("#chat").appendChild(el);$("#chat").scrollTop=$("#chat").scrollHeight;return el;}
+// 记录到内存日志，供导出使用
+function logTurn(role,text,steps){
+  chatLog.push({role:role,time:new Date().toLocaleString("zh-CN"),text:String(text||""),steps:steps||[]});
+}
+// 导出为 Markdown
+function exportChat(){
+  if(!chatLog.length){alert("还没有对话可以导出。");return;}
+  const now=new Date();
+  const pad=n=>String(n).padStart(2,"0");
+  const stamp=`${now.getFullYear()}${pad(now.getMonth()+1)}${pad(now.getDate())}_${pad(now.getHours())}${pad(now.getMinutes())}${pad(now.getSeconds())}`;
+  const lines=[];
+  lines.push("# 金融计量 Agent 对话记录");
+  lines.push("");
+  lines.push(`- 导出时间：${now.toLocaleString("zh-CN")}`);
+  lines.push(`- 模式：${mode}`);
+  lines.push(`- 轮次：${chatLog.filter(x=>x.role==="user").length}`);
+  lines.push("");
+  lines.push("---");
+  lines.push("");
+  for(const t of chatLog){
+    if(t.role==="user"){
+      lines.push(`## 👤 提问（${t.time}）`);
+      lines.push("");
+      lines.push(t.text);
+    }else{
+      lines.push("");
+      lines.push(`## 🤖 回答（${t.time}）`);
+      lines.push("");
+      lines.push(t.text);
+      if(t.steps&&t.steps.length){
+        lines.push("");
+        lines.push(`<details><summary>工具执行过程（${t.steps.length} 步）</summary>`);
+        lines.push("");
+        for(const s of t.steps){
+          lines.push("```");
+          lines.push("工具: "+s.tool);
+          lines.push("参数: "+JSON.stringify(s.args,null,1));
+          lines.push("结果: "+JSON.stringify(s.result,null,1));
+          lines.push("```");
+          lines.push("");
+        }
+        lines.push("</details>");
+      }
+    }
+    lines.push("");
+    lines.push("---");
+    lines.push("");
+  }
+  const blob=new Blob([lines.join("\n")],{type:"text/markdown;charset=utf-8"});
+  const a=document.createElement("a");
+  a.href=URL.createObjectURL(blob);
+  a.download=`金融计量Agent对话_${stamp}.md`;
+  document.body.appendChild(a);a.click();
+  setTimeout(()=>{URL.revokeObjectURL(a.href);a.remove();},1000);
+}
+$("#export").onclick=exportChat;
+async function send(){
+  const text=$("#input").value.trim(); if(busy)return; busy=true;$("#send").disabled=true;$("#input").value="";
+  const hint=$("#chat").querySelector(".hint"); if(hint)hint.remove();
+  bubble("user",text||"（评测）"); logTurn("user",text||"（评测）",null);
+  const pending=bubble("assistant","处理中…");
+  try{
+    let res;
+    if(mode==="eval"){res=await api("/api/eval",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({limit:text?parseInt(text):null})});
+      res.reply=`评测完成：正确 ${res.correct}/${res.total} = ${(res.rate*100).toFixed(1)}%\n报告：${res.report}`;}
+    else if(mode==="paper"){res=await api("/api/plan",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({question:text})});}
+    else{res=await api("/api/chat",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({question:text,mode:"answer",history})});
+      history.push({role:"user",content:text});history.push({role:"assistant",content:res.reply});history=history.slice(-12);}
+    pending.replaceWith(bubble("assistant",res.reply,res.steps));
+    logTurn("assistant",res.reply,res.steps);
+  }catch(e){pending.replaceWith(bubble("assistant","❌ "+e.message));logTurn("assistant","❌ "+e.message,null);}
+  finally{busy=false;$("#send").disabled=false;$("#input").focus();}
+}
+$("#send").onclick=send;
+$("#input").addEventListener("keydown",e=>{if(e.key==="Enter"&&!e.shiftKey){e.preventDefault();send();}});
+// —— 渲染自检：打开 index.html?demo=1 可离线预览渲染效果，不请求后端 ——
+if(location.search.indexOf("demo=1")>=0){
+  const hint=$("#chat").querySelector(".hint"); if(hint)hint.remove();
+  const demoReply="### 一、结论\n\n"
+    +"1. 月均收益率为 **4%**。\n"
+    +"2. 月收益率的样本方差为 2.04，标准差为 1.43。\n"
+    +"3. 年化波动率为 16.98%。\n"
+    +"4. 夏普比率为 3.46。\n\n"
+    +"### 二、计算过程\n\n"
+    +"1. **月均收益率**：将三个月收益率相加后除以 3，得到 \\( (2\\% + 4\\% + 6\\%) / 3 = 4\\% \\)。\n"
+    +"2. **样本方差和标准差**：先计算每个收益率与月均收益率之差的平方，再求和除以样本数量减 1。\n\n"
+    +"- 方差 = \\( \\frac{(2\\% - 4\\%)^2 + (4\\% - 4\\%)^2 + (6\\% - 4\\%)^2}{3-1} = 2.04 \\)\n"
+    +"- 标准差 = \\( \\sqrt{2.04} = 1.43 \\)\n\n"
+    +"3. **年化波动率**：\\[ \\sigma_{ann} = 1.43 \\times \\sqrt{12} = 16.98\\% \\]\n\n"
+    +"4. **夏普比率**：\\[ SR = \\frac{R_p - R_f}{\\sigma_p} = \\frac{4\\% - 1\\%}{16.98\\%} = 3.46 \\]";
+  bubble("user","（渲染自检预览：样本方差怎么算？）");
+  bubble("assistant",demoReply);
+}
+</script>
+</body>
+</html>

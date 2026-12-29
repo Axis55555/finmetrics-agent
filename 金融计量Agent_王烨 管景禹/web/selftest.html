@@ -1,0 +1,80 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<title>渲染自检</title>
+<link rel="stylesheet" href="lib/katex/katex.min.css">
+<script src="lib/marked.min.js"></script>
+<script src="lib/katex/katex.min.js"></script>
+<script src="lib/katex/contrib/auto-render.min.js"></script>
+<style>
+body{font:14px/1.7 "Microsoft YaHei",sans-serif;padding:24px;max-width:900px;margin:0 auto}
+.ok{color:#0a0;font-weight:600}
+.bad{color:#c00;font-weight:600}
+table{border-collapse:collapse;margin:12px 0}
+td{border:1px solid #ddd;padding:6px 12px}
+pre{background:#f5f5f5;padding:10px;border-radius:6px;overflow-x:auto}
+hr{margin:24px 0;border:none;border-top:1px dashed #ccc}
+</style>
+</head>
+<body>
+<h2>渲染环境自检</h2>
+
+<h3>1. 库是否加载</h3>
+<table id="libs"></table>
+
+<h3>2. 渲染效果（下面应该是排版好的标题、粗体、公式）</h3>
+<div id="demo" style="border:1px solid #ddd;padding:14px;border-radius:8px"></div>
+
+<h3>3. 原始文本（对照用）</h3>
+<pre id="raw"></pre>
+
+<script>
+const L = document.getElementById("libs");
+function row(name, ok, extra){
+  L.insertAdjacentHTML("beforeend",
+    `<tr><td>${name}</td><td class="${ok?'ok':'bad'}">${ok?'✓ 已加载':'✗ 未加载'}</td><td>${extra||''}</td></tr>`);
+}
+row("marked", typeof window.marked !== "undefined", typeof window.marked === "object" ? "marked.parse: " + typeof marked.parse : "全局不存在");
+row("katex", typeof window.katex !== "undefined", typeof window.katex === "object" ? "版本 " + (katex.version||"?") : "全局不存在");
+row("auto-render", typeof window.renderMathInElement !== "undefined", "");
+row("KaTeX CSS", !!document.querySelector('link[href*="katex"]'), "检查页面字体是否正常（见下方公式）");
+
+const raw = `### 一、结论
+
+1. 月均收益率为 4%。
+2. **样本方差**为 2.04，标准差为 1.43。
+3. 年化波动率：\\[ \\sigma_{ann} = 0.0185 \\times \\sqrt{12} = 6.4\\% \\]
+4. 夏普比率：\\( SR = \\frac{R_p - R_f}{\\sigma_p} \\)`;
+
+document.getElementById("raw").textContent = raw;
+
+let t = raw.replace(/\\\[([\s\S]+?)\\\]/g, (m,x)=>"\n$$"+x.trim()+"$$\n")
+            .replace(/\\\(([\s\S]+?)\\\)/g, (m,x)=>"$"+x.trim()+"$");
+
+const box = document.getElementById("demo");
+if(window.marked){
+  try{
+    box.innerHTML = marked.parse(t,{breaks:true,gfm:true});
+  }catch(e){
+    box.textContent = "marked 渲染失败: " + e.message;
+  }
+}else{
+  box.textContent = "marked 未加载，显示原文：\n" + t;
+}
+if(window.renderMathInElement){
+  try{
+    renderMathInElement(box,{
+      delimiters:[
+        {left:"$$",right:"$$",display:true},
+        {left:"$",right:"$",display:false}
+      ],
+      throwOnError:false
+    });
+  }catch(e){
+    box.insertAdjacentHTML("beforeend","<p class='bad'>KaTeX 渲染失败: "+e.message+"</p>");
+  }
+}
+</script>
+</body>
+</html>

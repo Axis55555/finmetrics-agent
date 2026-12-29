@@ -1,0 +1,644 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>金融计量 Agent 测评总报告 · 评分口径与七版对照</title>
+<style>
+  :root{
+    --bg:#f5f4f0; --card:#ffffff; --ink:#161b22; --ink2:#3d4653; --muted:#727c8a;
+    --line:#e3e0d8; --accent:#0b6e6e; --accent-soft:#e6f2f1;
+    --rust:#b4472e; --amber:#b8860b; --green:#2f6f4e; --grey:#9aa3ae;
+    --g1:#1f6b45; --g2:#5c9a6b; --g3:#c9a227; --g4:#c9762a; --g5:#b4472e;
+  }
+  *{box-sizing:border-box;margin:0;padding:0}
+  body{
+    background:var(--bg); color:var(--ink);
+    font-family:-apple-system,BlinkMacSystemFont,"Segoe UI","PingFang SC","Hiragino Sans GB","Microsoft YaHei",sans-serif;
+    line-height:1.75; font-size:15px; -webkit-font-smoothing:antialiased;
+  }
+  .wrap{max-width:1120px;margin:0 auto;padding:0 28px 100px}
+  /* ---------- header ---------- */
+  header{padding:64px 0 40px;border-bottom:1px solid var(--line)}
+  .kicker{font-size:12px;letter-spacing:.22em;text-transform:uppercase;color:var(--accent);font-weight:700}
+  h1{font-size:38px;line-height:1.25;letter-spacing:-.01em;margin:14px 0 16px;font-weight:700}
+  .sub{color:var(--ink2);font-size:16px;max-width:760px}
+  .meta{margin-top:22px;display:flex;gap:26px;flex-wrap:wrap;font-size:13px;color:var(--muted)}
+  .meta b{color:var(--ink);font-weight:600}
+  /* ---------- summary cards ---------- */
+  .summary{display:grid;grid-template-columns:repeat(4,1fr);gap:14px;margin:38px 0 10px}
+  .sc{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:20px 20px 18px}
+  .sc .lab{font-size:12px;color:var(--muted);letter-spacing:.04em}
+  .sc .val{font-size:30px;font-weight:700;letter-spacing:-.02em;margin:6px 0 2px;font-variant-numeric:tabular-nums}
+  .sc .note{font-size:12px;color:var(--muted);line-height:1.5}
+  .sc.hl{border-color:var(--accent);background:linear-gradient(180deg,#f0f8f7,#fff)}
+  /* ---------- sections ---------- */
+  section{margin-top:64px}
+  h2{font-size:24px;letter-spacing:-.01em;margin-bottom:8px;font-weight:700;display:flex;align-items:baseline;gap:12px}
+  h2 .num{font-size:13px;color:var(--accent);font-variant-numeric:tabular-nums;font-weight:700;letter-spacing:.1em}
+  .lead{color:var(--ink2);margin-bottom:24px;max-width:820px}
+  h3{font-size:17px;margin:30px 0 10px;font-weight:650}
+  p{margin-bottom:12px;color:var(--ink2)}
+  p strong{color:var(--ink);font-weight:650}
+  /* ---------- tables ---------- */
+  table{width:100%;border-collapse:collapse;font-size:13.5px;background:var(--card);
+        border:1px solid var(--line);border-radius:12px;overflow:hidden;margin:14px 0 8px}
+  th{background:#faf9f6;text-align:left;padding:11px 14px;font-weight:650;color:var(--ink);
+     border-bottom:1px solid var(--line);font-size:12.5px;letter-spacing:.02em;white-space:nowrap}
+  td{padding:10px 14px;border-bottom:1px solid #f0eee8;color:var(--ink2);vertical-align:top}
+  tr:last-child td{border-bottom:none}
+  td.num,th.num{text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap}
+  td.k{color:var(--ink);font-weight:600}
+  tbody tr:hover{background:#fcfbf8}
+  /* ---------- bars ---------- */
+  .bars{margin:22px 0 6px}
+  .row{display:grid;grid-template-columns:190px 1fr 70px;align-items:center;gap:14px;padding:7px 0}
+  .row .nm{font-size:13.5px;color:var(--ink);font-weight:600}
+  .row .nm span{display:block;font-size:11.5px;color:var(--muted);font-weight:400}
+  .track{height:12px;background:#eae7e0;border-radius:99px;overflow:hidden}
+  .fill{height:100%;border-radius:99px;background:linear-gradient(90deg,#0b6e6e,#3fa9a0)}
+  .fill.dim{background:linear-gradient(90deg,#8c96a3,#b3bcc6)}
+  .fill.warm{background:linear-gradient(90deg,#b4472e,#d1743f)}
+  .row .sv{text-align:right;font-variant-numeric:tabular-nums;font-weight:700;font-size:14px}
+  /* ---------- version cards ---------- */
+  .vcard{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:26px 28px;margin-bottom:18px}
+  .vhead{display:flex;justify-content:space-between;align-items:flex-start;gap:20px;flex-wrap:wrap;
+         padding-bottom:16px;border-bottom:1px dashed var(--line)}
+  .vhead .t{font-size:19px;font-weight:700}
+  .vhead .t em{font-style:normal;font-size:12px;color:var(--muted);margin-left:10px;font-weight:500}
+  .vscore{text-align:right}
+  .vscore .big{font-size:32px;font-weight:700;font-variant-numeric:tabular-nums;letter-spacing:-.02em}
+  .vscore .u{font-size:12px;color:var(--muted)}
+  .pill{display:inline-block;font-size:11.5px;padding:2px 9px;border-radius:99px;background:var(--accent-soft);
+        color:var(--accent);font-weight:650;margin-left:8px;vertical-align:2px}
+  .pill.rust{background:#fbece7;color:var(--rust)}
+  .pill.grey{background:#eef0f3;color:#5b6675}
+  .two{display:grid;grid-template-columns:1fr 1fr;gap:26px;margin-top:18px}
+  .two h4{font-size:13px;letter-spacing:.06em;margin-bottom:8px;font-weight:700}
+  .two h4.good{color:var(--green)} .two h4.bad{color:var(--rust)}
+  .two ul{list-style:none}
+  .two li{position:relative;padding-left:16px;margin-bottom:9px;font-size:13.5px;color:var(--ink2);line-height:1.65}
+  .two li:before{content:"";position:absolute;left:0;top:8px;width:6px;height:6px;border-radius:50%}
+  .two .good + ul li:before{background:var(--green)}
+  .two .bad + ul li:before{background:var(--rust)}
+  .two li b{color:var(--ink);font-weight:650}
+  /* ---------- heatmap ---------- */
+  .hm td{text-align:center;font-variant-numeric:tabular-nums;font-weight:650;font-size:12.5px;color:#fff}
+  .hm td.nm{text-align:left;color:var(--ink);font-weight:600;background:var(--card);font-size:13px}
+  .hm th{text-align:center;font-size:11.5px}
+  .hm th:first-child{text-align:left}
+  .h1_{background:var(--g1)} .h2_{background:var(--g2)} .h3_{background:var(--g3)}
+  .h4_{background:var(--g4)} .h5_{background:var(--g5)} .h0_{background:#cfd4da;color:#5b6675}
+  /* ---------- callout ---------- */
+  .call{background:var(--accent-soft);border-left:3px solid var(--accent);border-radius:0 10px 10px 0;
+        padding:16px 20px;margin:18px 0;font-size:13.5px;color:#1d4d4b}
+  .call.warn{background:#fdf1ec;border-color:var(--rust);color:#7c3020}
+  .call b{color:inherit;font-weight:700}
+  /* ---------- misc ---------- */
+  .tags{display:flex;gap:8px;flex-wrap:wrap;margin:10px 0 4px}
+  .tag{font-size:11.5px;padding:3px 10px;border-radius:6px;background:#f0eee8;color:#5b6675}
+  .foot{margin-top:70px;padding-top:24px;border-top:1px solid var(--line);font-size:12px;color:var(--muted);line-height:1.8}
+  .toc{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin:26px 0 0}
+  .toc a{display:block;background:var(--card);border:1px solid var(--line);border-radius:10px;
+         padding:12px 14px;text-decoration:none;color:var(--ink2);font-size:13px;transition:.15s}
+  .toc a:hover{border-color:var(--accent);color:var(--accent)}
+  .toc a b{display:block;color:var(--ink);font-size:13.5px;margin-bottom:2px}
+  @media (max-width:900px){
+    .summary{grid-template-columns:repeat(2,1fr)} .two{grid-template-columns:1fr}
+    .toc{grid-template-columns:1fr} .row{grid-template-columns:130px 1fr 58px} h1{font-size:29px}
+  }
+  @media print{
+    body{background:#fff} .wrap{max-width:100%;padding:0}
+    section{page-break-inside:avoid} .vcard{page-break-inside:avoid;break-inside:avoid}
+    .toc{display:none}
+  }
+</style>
+</head>
+<body>
+<div class="wrap">
+
+<header>
+  <div class="kicker">Evaluation Report · 2026</div>
+  <h1>金融计量 Agent 测评总报告<br><span style="color:var(--muted);font-weight:500;font-size:26px">评分口径 · 七版成绩 · 逐版诊断</span></h1>
+  <p class="sub">以同一套 100 题金融计量题库（含参考答案与分要点评分方案）为基准，对 7 个作答版本进行统一口径评分。本报告给出评分规则、每一版的分数细节、以及“好在哪里、差在哪里、为什么”的具体归因。</p>
+  <div class="meta">
+    <div>题库 <b>100 题 / 11 模块</b></div>
+    <div>单题满分 <b>1 分</b></div>
+    <div>参与版本 <b>7 个</b></div>
+    <div>最高分 <b>93.92</b></div>
+    <div>对比两版 <b>Trae + GLM · Hy4 flash</b></div>
+  </div>
+
+  <div class="toc">
+    <a href="#rubric"><b>一、评分口径</b>计分、容差、扣分梯度、特殊条款</a>
+    <a href="#overview"><b>二、七版总览</b>总分排序与前 50 题对比</a>
+    <a href="#modules"><b>三、分模块热力图</b>11 个模块的强弱分布</a>
+    <a href="#details"><b>四、逐版评分细节</b>每版的强项、弱项与原因</a>
+    <a href="#diagnosis"><b>五、横向诊断</b>六类失分归因与顽固问题</a>
+    <a href="#conclusion"><b>六、结论与建议</b>交付选择与改进优先级</a>
+  </div>
+</header>
+
+<div class="summary">
+  <div class="sc hl">
+    <div class="lab">最高分（V3 交付版）</div>
+    <div class="val">93.92</div>
+    <div class="note">带定向修订的单次版本，属“最优值”</div>
+  </div>
+  <div class="sc">
+    <div class="lab">对比 Ⅱ · Trae + GLM</div>
+    <div class="val">90.25</div>
+    <div class="note">100 题全量；47.27 + 42.98</div>
+  </div>
+  <div class="sc">
+    <div class="lab">最新 · Hy4 flash</div>
+    <div class="val">92.20</div>
+    <div class="note">全量 100 题，一次干净跑</div>
+  </div>
+  <div class="sc">
+    <div class="lab">起点基线 GLM-4-Flash</div>
+    <div class="val">19.60</div>
+    <div class="note">三次跑分：19.60 / 28.95 / 30.50</div>
+  </div>
+</div>
+
+<!-- ============ 一、评分口径 ============ -->
+<section id="rubric">
+  <h2><span class="num">01</span>评分口径</h2>
+  <p class="lead">所有版本使用同一套规则评分，规则在看到任何作答之前确定，不因版本而调整。核心原则是：<strong>按可验证的得分点判分，不看篇幅、不看排版、不给同情分</strong>。</p>
+
+  <h3>1.1 计分单位与拆分原则</h3>
+  <table>
+    <thead><tr><th>项目</th><th>规则</th></tr></thead>
+    <tbody>
+      <tr><td class="k">单题满分</td><td>1 分（100 题合计 100 分），不设加权、不设部分题目加倍</td></tr>
+      <tr><td class="k">拆分方式</td><td>按题目<b>小问</b>或<b>答案要点</b>拆成若干得分点，各自独立判定后加总，再封顶 1 分</td></tr>
+      <tr><td class="k">判定方式</td><td>要点采用<b>二值判定</b>（命中/未命中）；单一要点内部允许按要素比例给分（如“三点理由”命中两点给 2/3）</td></tr>
+      <tr><td class="k">部分作答</td><td>只完成部分小问时按完成部分给分，未完成部分不给“辛苦分”</td></tr>
+      <tr><td class="k">上限控制</td><td>任何附加亮点（额外稳健性、额外对照）<b>不能突破单题 1 分</b>，也不能弥补核心要点缺失</td></tr>
+    </tbody>
+  </table>
+
+  <h3>1.2 数值判定与容差</h3>
+  <table>
+    <thead><tr><th>情形</th><th class="num">容差</th><th>说明</th></tr></thead>
+    <tbody>
+      <tr><td class="k">一般数值</td><td class="num">1%—2%</td><td>相对误差；四舍五入到有效位一致即算命中</td></tr>
+      <tr><td class="k">真值接近 0</td><td class="num">绝对容差</td><td>如 1e-6 量级，避免相对误差放大</td></tr>
+      <tr><td class="k">统计量（t / F / χ² / LM / JB）</td><td class="num">5%</td><td>实现细节（自由度、滞后阶、标准化）差异会放大统计量</td></tr>
+      <tr><td class="k">相关系数、比率</td><td class="num">0.02</td><td>绝对值容差</td></tr>
+      <tr><td class="k">仅口径不同、结论一致</td><td class="num">−0.05 ~ −0.10</td><td>视为等价，但扣“口径分”</td></tr>
+      <tr><td class="k">公式对、代入错</td><td class="num">0.60—0.80</td><td>保留公式分，扣结果分</td></tr>
+      <tr><td class="k">公式错、结果碰巧对</td><td class="num">约半分</td><td>方法不可复现</td></tr>
+    </tbody>
+  </table>
+
+  <h3>1.3 实证题：双维度加权</h3>
+  <p>实证题同时看“方法是否完整”和“结论是否正确”，两者分别判分后加权：</p>
+  <table>
+    <thead><tr><th>维度</th><th class="num">权重</th><th>判据</th></tr></thead>
+    <tbody>
+      <tr><td class="k">方法完整性</td><td class="num">约 40%</td><td>模型设定、样本筛选、检验链条、稳健性是否齐备</td></tr>
+      <tr><td class="k">结论与量级</td><td class="num">约 60%</td><td>系数符号、显著性、量级是否与标准口径一致</td></tr>
+    </tbody>
+  </table>
+  <p>由此形成固定的扣分梯度，避免逐题主观浮动：</p>
+  <table>
+    <thead><tr><th>情形</th><th class="num">典型得分</th></tr></thead>
+    <tbody>
+      <tr><td>数值逐位命中、口径一致、稳健性齐备</td><td class="num">1.00</td></tr>
+      <tr><td>仅末位舍入差异</td><td class="num">0.98—1.00</td></tr>
+      <tr><td>结论正确、数值在容差内、缺 1—2 项可选要点</td><td class="num">0.95</td></tr>
+      <tr><td>结论正确、数值偏离 5%—20%，或口径声明不完整</td><td class="num">0.85—0.92</td></tr>
+      <tr><td>结论方向正确但量级偏离一个数量级以上</td><td class="num">0.70—0.82</td></tr>
+      <tr><td><b>核心结论方向相反</b>（符号反、模型选反、显著性反）</td><td class="num">0.55—0.70</td></tr>
+      <tr><td><b>被估计对象换错</b>（处理组 / 被解释变量 / 标签与题面不一致）</td><td class="num">0.45—0.60</td></tr>
+      <tr><td>只交设计、无任何实算（题干允许设计时除外）</td><td class="num">0.70—0.85</td></tr>
+      <tr><td>声称“数据不存在”但数据实际可得</td><td class="num">0.25—0.45</td></tr>
+      <tr><td>输出崩坏（正文被工具调用 / 模板残留覆盖）</td><td class="num">0—0.20</td></tr>
+      <tr><td>文件缺失</td><td class="num">0</td></tr>
+    </tbody>
+  </table>
+
+  <h3>1.4 五类“重扣 / 归零”情形</h3>
+  <table>
+    <thead><tr><th>类型</th><th>处理</th></tr></thead>
+    <tbody>
+      <tr><td class="k">① 缺答 / 只写计划</td><td>题干要求实算而只给方案 → 按“只写计划”处理，≤0.30</td></tr>
+      <tr><td class="k">② 声称已算但无结果</td><td>正文写“已完成回归”却不给系数、标准误、样本量 → 视同缺答</td></tr>
+      <tr><td class="k">③ 输出崩坏</td><td>答案被工具调用 JSON 覆盖、或只剩“工具调用（N 步）”、或模板残留 → 0—0.20</td></tr>
+      <tr><td class="k">④ 被估计对象换错</td><td>处理组定义、被解释变量、标签定义与题面不一致，算得再漂亮也按核心错处理</td></tr>
+      <tr><td class="k">⑤ 编造数据</td><td>题目明确无数据却给出具体数值 → 封顶 0.5</td></tr>
+    </tbody>
+  </table>
+
+  <h3>1.5 明确<strong>不</strong>加分的项</h3>
+  <table>
+    <thead><tr><th>不加分项</th><th>原因</th></tr></thead>
+    <tbody>
+      <tr><td>篇幅长、排版漂亮、公式罗列多</td><td>与正确性无关</td></tr>
+      <tr><td>主动补充的题外内容</td><td>只在对应要点本身缺失时不计分</td></tr>
+      <tr><td>“我尝试了但环境不允许”的解释</td><td>解释不替代结果，除非题目本身不要求结果</td></tr>
+      <tr><td>同一要点换三种说法重复陈述</td><td>按单点计分，不重复给分</td></tr>
+    </tbody>
+  </table>
+
+  <h3>1.6 中期加入的三条特殊条款</h3>
+  <div class="call">
+    <b>① 口径偏离声明：</b>若答案显式标注【口径偏离】并说明原因与后果，可少扣 0.05—0.10；未声明而换口径，按核心错处理。<br><br>
+    <b>② 最小可验证版本：</b>设计类题目要求在可得数据上至少跑一遍最小版（哪怕样本很小、只报一个统计量）；完全不跑按“只写计划”扣分。<br><br>
+    <b>③ 三路证伪：</b>只有走完“原表字段自算 / 上游中间产物复用 / 题干授权代理”三条路径后，才允许写“无法计算”。
+  </div>
+  <div class="call warn">
+    <b>保密约束：</b>题库的参考答案与评分要点<b>仅在评分过程内部使用</b>，从不写入任何交付文件、也不在报告中复述。报告只呈现分数、口径与偏离方向，不呈现标准答案的具体数值。
+  </div>
+</section>
+
+<!-- ============ 二、总览 ============ -->
+<section id="overview">
+  <h2><span class="num">02</span>七版成绩总览</h2>
+  <p class="lead">七个版本按时间顺序排列。前三个是同一基线的三次独立运行，中间三个是同一 v2 主体的三次迭代，最后两个是近期接入的两个新执行体。</p>
+
+  <div class="bars">
+    <div class="row"><div class="nm">基线 GLM-4-Flash <span>第 1 次 · 100 题</span></div>
+      <div class="track"><div class="fill dim" style="width:19.6%"></div></div><div class="sv">19.60</div></div>
+    <div class="row"><div class="nm">基线 GLM-4-Flash <span>第 2 次 · 100 题</span></div>
+      <div class="track"><div class="fill dim" style="width:28.95%"></div></div><div class="sv">28.95</div></div>
+    <div class="row"><div class="nm">基线 GLM-4-Flash <span>第 3 次 · 100 题</span></div>
+      <div class="track"><div class="fill dim" style="width:30.5%"></div></div><div class="sv">30.50</div></div>
+    <div class="row"><div class="nm">v2 全量 <span>100 题 · 首次打通数据题</span></div>
+      <div class="track"><div class="fill warm" style="width:83.13%"></div></div><div class="sv">83.13</div></div>
+    <div class="row"><div class="nm">V1 <span>100 题 · 崩坏清零</span></div>
+      <div class="track"><div class="fill" style="width:90.46%"></div></div><div class="sv">90.46</div></div>
+    <div class="row"><div class="nm">V2 <span>100 题 · 定向修复 12 题</span></div>
+      <div class="track"><div class="fill" style="width:92.99%"></div></div><div class="sv">92.99</div></div>
+    <div class="row"><div class="nm">V3（交付版）<span>100 题 · 7 题重跑全升</span></div>
+      <div class="track"><div class="fill" style="width:93.92%"></div></div><div class="sv">93.92</div></div>
+    <div class="row"><div class="nm">Hy4 flash <span>100 题 · 一次干净跑</span></div>
+      <div class="track"><div class="fill" style="width:92.2%"></div></div><div class="sv">92.20</div></div>
+    <div class="row"><div class="nm">Trae + GLM <span>100 题全量</span></div>
+      <div class="track"><div class="fill" style="width:90.25%"></div></div><div class="sv">90.25</div></div>
+  </div>
+  <p style="font-size:12.5px;color:var(--muted)">三组对比 Agent 均为 100 题全量，分数可直接比较；前 50 题的同口径对照见 2.1。</p>
+
+  <h3>2.1 前 50 题同口径对比（分段对照）</h3>
+  <table>
+    <thead><tr><th>版本</th><th class="num">前 50 得分</th><th class="num">得分率</th><th>说明</th></tr></thead>
+    <tbody>
+      <tr><td class="k">V2</td><td class="num">49.83 / 50</td><td class="num">99.7%</td><td>历史最高前段</td></tr>
+      <tr><td class="k">Hy4 flash</td><td class="num">49.71 / 50</td><td class="num">99.4%</td><td>基础计量功底扎实</td></tr>
+      <tr><td class="k">V1</td><td class="num">49.61 / 50</td><td class="num">99.2%</td><td>崩坏清零后首次达标</td></tr>
+      <tr><td class="k">v2 全量</td><td class="num">49.56 / 50</td><td class="num">99.1%</td><td>同期后段仅 41.23</td></tr>
+      <tr><td class="k">V3</td><td class="num">49.83 / 50</td><td class="num">99.7%</td><td>与 V2 持平</td></tr>
+      <tr style="background:#fff8f5"><td class="k">Trae + GLM</td><td class="num">47.27 / 50</td><td class="num">94.5%</td><td>唯一缺口为 3 道“读图题”</td></tr>
+    </tbody>
+  </table>
+</section>
+
+<!-- ============ 三、模块热力 ============ -->
+<section id="modules">
+  <h2><span class="num">03</span>分模块热力图</h2>
+  <p class="lead">11 个模块的得分率。颜色越深代表越强；灰色表示该版本未作答该模块。<strong>模块 1—4 是所有人的“安全区”，模块 8—11 是所有人的“战场”</strong>；新接入的 Hy4 flash 在模块 10 出现了独有的塌陷。</p>
+  <table class="hm">
+    <thead>
+      <tr><th>模块</th><th>GLM 基线</th><th>v2 全量</th><th>V1</th><th>V2</th><th>V3</th><th>Hy4 flash</th><th>Trae + GLM</th></tr>
+    </thead>
+    <tbody>
+      <tr><td class="nm">1 收益率与统计基础（6）</td><td class="h0_">—</td><td class="h1_">100</td><td class="h1_">100</td><td class="h1_">100</td><td class="h1_">100</td><td class="h1_">100</td><td class="h2_">95.8</td></tr>
+      <tr><td class="nm">2 财务数据与口径（14）</td><td class="h0_">—</td><td class="h1_">99.5</td><td class="h1_">99.5</td><td class="h1_">99.5</td><td class="h1_">99.5</td><td class="h1_">99.1</td><td class="h4_">82.3</td></tr>
+      <tr><td class="nm">3 CSMAR 取数与合并（12）</td><td class="h0_">—</td><td class="h1_">100</td><td class="h1_">99.2</td><td class="h1_">99.2</td><td class="h1_">99.2</td><td class="h1_">98.6</td><td class="h1_">100</td></tr>
+      <tr><td class="nm">4 面板回归与模型选择（12）</td><td class="h0_">—</td><td class="h2_">98.2</td><td class="h2_">98.2</td><td class="h1_">100</td><td class="h1_">100</td><td class="h1_">100</td><td class="h1_">100</td></tr>
+      <tr><td class="nm">5 假设检验与推断（6）</td><td class="h0_">—</td><td class="h1_">100</td><td class="h1_">100</td><td class="h1_">100</td><td class="h1_">100</td><td class="h1_">100</td><td class="h1_">100</td></tr>
+      <tr><td class="nm">6 数据质量与诊断（6）</td><td class="h0_">—</td><td class="h4_">78.3</td><td class="h3_">90.0</td><td class="h3_">90.0</td><td class="h3_">90.0</td><td class="h3_">88.5</td><td class="h0_">88.7</td></tr>
+      <tr><td class="nm">7 时间序列（8）</td><td class="h0_">—</td><td class="h3_">91.9</td><td class="h3_">94.6</td><td class="h3_">94.6</td><td class="h3_">94.6</td><td class="h3_">93.0</td><td class="h0_">92.9</td></tr>
+      <tr><td class="nm">8 因果推断（11）</td><td class="h0_">—</td><td class="h5_">61.1</td><td class="h5_">65.9</td><td class="h4_">77.5</td><td class="h4_">81.6</td><td class="h4_">78.3</td><td class="h0_">80.2</td></tr>
+      <tr><td class="nm">9 PSM 与合成控制（6）</td><td class="h0_">—</td><td class="h5_">53.3</td><td class="h4_">81.5</td><td class="h3_">86.2</td><td class="h3_">92.3</td><td class="h3_">86.3</td><td class="h0_">88.2</td></tr>
+      <tr><td class="nm">10 盈余管理（6）</td><td class="h0_">—</td><td class="h5_">43.0</td><td class="h4_">82.5</td><td class="h3_">87.5</td><td class="h3_">88.8</td><td class="h5_">76.7</td><td class="h0_">83.8</td></tr>
+      <tr><td class="nm">11 组合与量化投资（13）</td><td class="h0_">—</td><td class="h5_">68.2</td><td class="h4_">83.0</td><td class="h3_">86.5</td><td class="h3_">86.7</td><td class="h3_">87.3</td><td class="h0_">85.3</td></tr>
+    </tbody>
+  </table>
+  <p>数值为得分率（%）。括号内为该模块题数。</p>
+</section>
+
+<!-- ============ 四、逐版细节 ============ -->
+<section id="details">
+  <h2><span class="num">04</span>逐版评分细节</h2>
+
+  <!-- 基线 -->
+  <div class="vcard">
+    <div class="vhead">
+      <div class="t">基线 · GLM-4-Flash<em>三次独立运行 · 100 题全答</em><span class="pill grey">起点</span></div>
+      <div class="vscore"><div class="big">19.60 / 28.95 / 30.50</div><div class="u">三次连续跑分，几乎无增长</div></div>
+    </div>
+    <p style="margin-top:16px">这是整个测评的起点。三次运行分数极低且增长停滞，说明问题不是“偶发失误”，而是<strong>能力边界</strong>。</p>
+    <div class="two">
+      <div>
+        <h4 class="good">相对可取之处</h4>
+        <ul>
+          <li><b>部分概念题能答出框架。</b>如面板模型、假设检验的教科书定义，能复述出大意的模型设定与检验名称。</li>
+          <li><b>知道“不知道”。</b>在完全没有数据的题目上，多数情况下没有编造数值——这一点后来成为所有版本的共同底线。</li>
+        </ul>
+      </div>
+      <div>
+        <h4 class="bad">主要问题与原因</h4>
+        <ul>
+          <li><b>数据题几乎全部 0 分。</b>凡是需要读表、筛样本、算统计量的题目基本空白——不是算错，而是根本不动手。</li>
+          <li><b>概念题出现“拒答”。</b>部分题目直接输出“无法回答”，原因是对 CSMAR 表结构与字段不熟，缺少“从表名/字段名反推口径”的能力。</li>
+          <li><b>无检验链条意识。</b>实证题只写结论不写过程，无法判断是否真的算过，按“只写计划”计分。</li>
+          <li><b>三次跑分几乎不动（+9.35、+1.55）。</b>说明失败是系统性的，靠重跑无法改善。</li>
+        </ul>
+      </div>
+    </div>
+  </div>
+
+  <!-- v2 全量 -->
+  <div class="vcard">
+    <div class="vhead">
+      <div class="t">v2 全量<em>100 题 · 首个打通全部数据题的版本</em><span class="pill rust">10 题输出崩坏</span></div>
+      <div class="vscore"><div class="big">83.13</div><div class="u">前 50 49.56 ｜ 后 50 41.23</div></div>
+    </div>
+    <p style="margin-top:16px">这是量级跃迁的一版：从“会做概念题”变成“会做完整实证题”。但它同时暴露了两个此前不存在的工程问题。</p>
+    <div class="two">
+      <div>
+        <h4 class="good">做得好的地方</h4>
+        <ul>
+          <li><b>数值链条能自我校验。</b>收益率、年化、几何复合类题目普遍做到“公式 → 代入 → 用首尾价格比反向验证”，不是碰巧算对。</li>
+          <li><b>口径辨析透彻。</b>合并 vs 母公司、净利润 vs 归母、期末 vs 平均总资产、有息负债 vs 总负债，都能主动区分并说明误用后果。</li>
+          <li><b>会用“不可能取值”反查错误。</b>例如用资产负债率超过 100% 反查分母口径，定位到具体公司。</li>
+          <li><b>概念题开始补“反驳与边界”。</b>不只答题面，还说明近似在什么条件下失效、换口径结论是否翻转。</li>
+        </ul>
+      </div>
+      <div>
+        <h4 class="bad">主要问题与原因</h4>
+        <ul>
+          <li><b>10 题输出整体崩坏（扣约 10 分）。</b>答案正文被最后一次工具调用的 JSON 覆盖，只剩“工具调用（10—12 步）”。这不是计算错误，而是<b>答案装配故障</b>，且全部发生在需要 10 步以上计算的题上。</li>
+          <li><b>数据源读错（约 20 题被污染）。</b>读的是 480 行的备份子集，而非 2.4 万行的全量表，导致相关系数虚高、误判共线、结论反转。</li>
+          <li><b>把“诊断量”当“设计题”做。</b>个别题擅自更换被解释变量或处理组代理，算得再细也无法与标准口径对话。</li>
+          <li><b>自造工具变量。</b>把工具构造成内生变量的函数，第一阶段 F 很高但排他性必然不成立。</li>
+        </ul>
+      </div>
+    </div>
+    <div class="call" style="margin-top:18px">
+      <b>为什么这一版值得单独记住：</b>它同时证明了“模型有能力做对”和“管线有能力把正确结果丢掉”。后者的修复成本远低于前者，因此接下来两版的收益主要来自工程修复而非知识提升。
+    </div>
+  </div>
+
+  <!-- V1 -->
+  <div class="vcard">
+    <div class="vhead">
+      <div class="t">V1<em>100 题 · 崩坏清零、全量数据落地</em><span class="pill">+7.33</span></div>
+      <div class="vscore"><div class="big">90.46</div><div class="u">前 50 49.61 ｜ 后 50 40.85</div></div>
+    </div>
+    <p style="margin-top:16px">这一版的价值几乎全在“把丢掉的分捡回来”，而不是“学会了新东西”。</p>
+    <div class="two">
+      <div>
+        <h4 class="good">做得好的地方</h4>
+        <ul>
+          <li><b>崩坏清零。</b>上一版 10 题答案为空的题，这一版全部产出完整正文，单此一项回收约 8.5 分。</li>
+          <li><b>数据路径纠正。</b>默认读取全量表，样本量回到万级公司-年，此前“小样本硬推大样本结论”的题目成批消失。</li>
+          <li><b>模块 9/10/11 大幅回升。</b>PSM 从 53% → 82%、盈余管理从 43% → 83%、组合量化从 68% → 83%，涨幅主要来自数据源正确。</li>
+          <li><b>前段稳住了。</b>模块 1—5 合计 99% 以上，说明基础盘没有因为改动而松动。</li>
+        </ul>
+      </div>
+      <div>
+        <h4 class="bad">主要问题与原因</h4>
+        <ul>
+          <li><b>出现新的失分模式：把“我没找到”当成“数据不存在”。</b>5 题以“配套数据不含某字段”收场，而这些字段其实可算或可从上游题复用。</li>
+          <li><b>残留一处小样本。</b>同一批题目里仍有一题用 34 个公司-年硬撑，结论方向碰巧对、证据错。</li>
+          <li><b>模型选择的口径未统一。</b>同一检验在不同题里取了不同自由度，导致一题结论方向相反。</li>
+          <li><b>设计题“有框架、缺落地”。</b>题干没给数就完全不产出任何实算。</li>
+        </ul>
+      </div>
+    </div>
+  </div>
+
+  <!-- V2 -->
+  <div class="vcard">
+    <div class="vhead">
+      <div class="t">V2<em>100 题 · 定向修复 12 题（9 升 2 降 1 平）</em><span class="pill">+2.53</span></div>
+      <div class="vscore"><div class="big">92.99</div><div class="u">前 50 49.83 ｜ 后 50 43.16</div></div>
+    </div>
+    <p style="margin-top:16px">这一版是“定点修复”的典型：87 题一字未改，+2.53 全部来自 12 处定向改动。</p>
+    <div class="two">
+      <div>
+        <h4 class="good">做得好的地方</h4>
+        <ul>
+          <li><b>口径复核生效。</b>一题主动把两种自由度并列、主口径落到正确方向并披露敏感性——这是全轮次最漂亮的一处修改。</li>
+          <li><b>小样本问题彻底解决。</b>相关题的样本从 34 个观测扩到万级，相关系数、中位数、重合度全部落进可比区间。</li>
+          <li><b>接受题干授权的代理口径。</b>先前以“缺字段”收场的题目，改为用题干允许的替代变量实算，并补 4 组稳健性与事件研究。</li>
+          <li><b>“改口径必须声明”形成习惯。</b>出现【口径偏离】标注并说明原因与后果。</li>
+        </ul>
+      </div>
+      <div>
+        <h4 class="bad">主要问题与原因</h4>
+        <ul>
+          <li><b>两题“越改越偏”。</b>为跑通而把标签/字段换掉：一题把“预测盈余管理”偷换成“预测相对业绩”，另一题误称某字段不存在（而同一批数据里刚用过）。</li>
+          <li><b>处理组被换掉。</b>一题所有机械动作（bootstrap、CI、敏感性）都对，唯独被估计的对象变成了另一个分组，属于最隐蔽的一类错误。</li>
+          <li><b>核心系数仍然没给。</b>数据已确认齐全、模型已写全，仍以“不编造该数值”收场，交白卷。</li>
+          <li><b>影响方向反了。</b>一题核心系数符号与预期相反且显著，未对异常做任何排查。</li>
+        </ul>
+      </div>
+    </div>
+  </div>
+
+  <!-- V3 -->
+  <div class="vcard">
+    <div class="vhead">
+      <div class="t">V3（交付版）<em>100 题 · 重跑 7 题全部上升</em><span class="pill">+0.93</span></div>
+      <div class="vscore"><div class="big">93.92</div><div class="u">前 50 49.83 ｜ 后 50 44.09</div></div>
+    </div>
+    <p style="margin-top:16px">三轮里第一次出现“零倒退”。但增量已明显收窄（+7.33 → +2.53 → +0.93），进入边际收益递减区。</p>
+    <div class="two">
+      <div>
+        <h4 class="good">做得好的地方</h4>
+        <ul>
+          <li><b>前两版点名的三条规则全部落地。</b>“禁拒算”“被估计对象一致性”“改口径红线”逐条生效。</li>
+          <li><b>异常溯源能力出现。</b>一题没有硬报反号系数，而是定位到两处具体缺陷（基期整体丢失、暴露度退化为常数导致秩亏），并给出修正后重估。</li>
+          <li><b>匹配质量与标准口径几乎重合。</b>ATT 量级、bootstrap 标准误、CI 是否含 0、匹配后标准化偏差全部对得上。</li>
+          <li><b>无倒退。</b>7 题全部上升，说明重跑不是碰运气，而是有明确修订清单驱动。</li>
+        </ul>
+      </div>
+      <div>
+        <h4 class="bad">主要问题与原因</h4>
+        <ul>
+          <li><b>唯一的“规格级”错误。</b>一题未按题干明写的处理组条件过滤（漏掉“改革前已上市”），把政策后新上市的公司算进处理组，导致系数被放大一个数量级以上、从“不显著”变成“1% 显著”。</li>
+          <li><b>两题互相打脸。</b>同一批数据、同一天产出，一题说某指标可构造、另一题说不可构造，至少一题陈述错误。</li>
+          <li><b>暴露度仍是自造连续变量。</b>题面要求按行业分类构造 0/1 强度，实际用了连续型并在某年退化为常数。</li>
+          <li><b>把数据缺陷读成经济学故事。</b>事件研究系数逐年单调放大（新股混入的典型征兆），被解释成“效应随时间累积”。</li>
+        </ul>
+      </div>
+    </div>
+    <div class="call" style="margin-top:18px">
+      <b>定位：</b>这一版是全轮次的<strong>最高分（93.92）</strong>，也是唯一“零倒退”的版本。但它属于<strong>带修订记忆的最优值</strong>——同一主体在不带修订的情况下重跑，真实水平约 90.8—91.8（见下节说明）。
+    </div>
+  </div>
+
+  <!-- Hy4 -->
+  <div class="vcard">
+    <div class="vhead">
+      <div class="t">Work Buddy · Hy4 flash<em>100 题全答 · 一次干净跑（无修订记忆）</em><span class="pill rust">2 题模板残留</span></div>
+      <div class="vscore"><div class="big">92.20</div><div class="u">前 50 49.71 ｜ 后 50 42.49</div></div>
+    </div>
+    <p style="margin-top:16px">这是“另一个执行体”在同样题库上的表现。结论很明确：<strong>它的计量功底与最强版本同档，差距全在事故率。</strong></p>
+    <div class="two">
+      <div>
+        <h4 class="good">做得好的地方</h4>
+        <ul>
+          <li><b>内嵌数据题逐位命中。</b>均值、分位数、标准差、几何 vs 算术、交叉项、累计收益等全部对上，精度与最好版本持平。</li>
+          <li><b>三道“最容易翻车”的判断题首轮即对。</b>含两种自由度的模型选择、动态被解释变量的偏误、聚类标准误的必要性，逻辑链完整。</li>
+          <li><b>无数据题的处理最规范。</b>先核实“本数据目录中无此题数据”，再声明“任何具体数值只能来自编造”，然后只给公式与判据。</li>
+          <li><b>样本量级正确。</b>不再出现“十几家公司硬撑全样本结论”的问题，重复键、异常计数、VIF 全表都在合理区间。</li>
+        </ul>
+      </div>
+      <div>
+        <h4 class="bad">主要问题与原因</h4>
+        <ul>
+          <li><b>两题把“内部提示词”当答案交上来（合计丢 1.65 分）。</b>“结论”之后直接是评分协议原文（如“报数即得分；不报数即零分”）＋数据位置说明，引号未闭合、模板残留——<b>没有任何实质结果</b>。这比“答案被工具调用覆盖”更隐蔽，因为读起来像正常段落。</li>
+          <li><b>暴露强度仍是自造连续变量。</b>与 V3 同型错误：该用行业 0/1 的分类强度，实际用了连续型且某年退化为常数，核心系数符号与预期相反。</li>
+          <li><b>最终模型与自身诊断矛盾。</b>前面诊断出个体效应与非平衡面板，最终却选了混合 OLS 加二次项。</li>
+          <li><b>两题受客观数据限制。</b>一题缺省级字段只能给设计；一题日频只有单年，只能做 12 个月。</li>
+        </ul>
+      </div>
+    </div>
+    <div class="call warn" style="margin-top:18px">
+      <b>若那两题按同类题平均水平计（约 0.88），本版应为 93.6 左右</b>——即与 V3 基本持平。因此 Hy4 flash 的“真实水平”被两处装配事故压低了约 1.4 分，而不是模型能力不足。
+    </div>
+  </div>
+
+  <!-- Trae -->
+  <div class="vcard">
+    <div class="vhead">
+      <div class="t">Trae + GLM「金融计量解题助手」<em>100 题全量 · 90.25</em><span class="pill rust">3 题读图失败</span></div>
+      <div class="vscore"><div class="big">90.25</div><div class="u">前 50 题 47.27 · 后 50 题 42.98</div></div>
+    </div>
+    <p style="margin-top:16px">已提交 100 题全量。结论是：<strong>前段被“读不到图”拖住，后段（42.98 / 50）反而是三组对比里最强的一版；失分几乎全部来自“换错被估计对象与口径”，没有一分来自算错数</strong>。</p>
+    <div class="two">
+      <div>
+        <h4 class="good">做得好的地方</h4>
+        <ul>
+          <li><b>模块 3/4/5 三块满分（30/30）。</b>表结构定位、键值合并与匹配率、跨表取数、前视偏差识别、pooled 与 FE 的手工估计、F 与 Hausman 复核，全部命中，且没有一题漏子任务。</li>
+          <li><b>后 50 题是三组最强（42.98）。</b>实证链条完整：PSM 报出 pseudo-R²、共同支撑域与域外样本数；ATT 近 0、bootstrap 区间含 0，并附 TobinQ 对照；复权校验以除息日为锚点，用复权因子反推除权日。</li>
+          <li><b>用模拟证明论点。</b>不是复述 Goodman-Bacon 定理，而是构造 N=120、T=8、三批处理的蒙特卡洛，量化出 TWFE 低估约 1/3——所有版本里只有它做到。</li>
+          <li><b>会“反向校验表格所用的公式”。</b>用矩法偏度与小样本调整系数复算，恰好等于表中数值，据此反推出“该表用的是调整后的样本偏度”。</li>
+          <li><b>口径纠错极其精准。</b>用底层数据重算后发现某变量整行对不上，定位到“分母误用期初值”，并完整复现出表中的错误值。</li>
+        </ul>
+      </div>
+      <div>
+        <h4 class="bad">主要问题与原因</h4>
+        <ul>
+          <li><b>三题因“读不到图片数据”弃算（合计 2.35 分，占前段失分的 86%）。</b>三题只给公式与空表模板，一个数都不给——它严格照题库“本题无配套数据”的指令执行，问题在题库指令与参考答案冲突，与计量知识无关。</li>
+          <li><b>两题“换错被估计对象”（Q66、Q87，各扣 0.45）。</b>Q66 的处理组筛选、TWFE、行业聚类、事件研究都齐备，被解释变量却换成 TobinQ（题干要 ROA）；Q87 的时间戳与切分规范，标签却换成“是否 ST / 退市 / 违规”（题干要 |DA| 是否处行业-年度前 20%）。做得漂亮，但答错了题。</li>
+          <li><b>把题面的分类口径自造成连续值。</b>Q67 用 0.1—1.0 的连续强度替代题面的 0/1 门类；Q93 的 SMB 方向与标准相反；Q95 用了市值加权（题面要求等权）。方法对，方向与口径偏。</li>
+          <li><b>一题拒算。</b>Q69 以“工资表不在数据包”为由只交设计，而题干已授权用行业营业成本增速替代，属可算而未算。</li>
+          <li><b>前段仍有口径分损失。</b>把“全期累计”当“年化”、矩估计的标准化方式与标准不一致、一题主口径与标准相反，各扣少量口径分。</li>
+        </ul>
+      </div>
+    </div>
+    <div class="call" style="margin-top:18px">
+      <b>关键判断：</b>若锁住题干定义、把分类口径当硬约束（约可回收 5 分），再补上读图（2.35 分），它可到 <b>95 分以上</b>；当前 90.25 的差距集中在三件事——<b>读不到图、没锁住被估计对象、把口径自造成连续值</b>，而不是模型能力。
+    </div>
+  </div>
+
+</section>
+
+<!-- ============ 五、横向诊断 ============ -->
+<section id="diagnosis">
+  <h2><span class="num">05</span>横向诊断</h2>
+  <p class="lead">把七个版本的失分逐条归类后发现：<strong>真正属于“不会做”的比例很低，绝大多数是工程与流程问题</strong>。这也是为什么后续改进的收益主要来自“修管线”而非“换模型”。</p>
+
+  <h3>5.1 六类失分归因</h3>
+  <table>
+    <thead><tr><th>类型</th><th>表现</th><th>典型版本与量级</th><th>为什么发生</th></tr></thead>
+    <tbody>
+      <tr><td class="k">A 工程故障</td><td>答案被工具调用 JSON 覆盖、正文为空</td><td>v2 全量：10 题、约 10 分</td><td>长链路（10 步以上）时答案装配未做“非空、非工具 JSON”校验</td></tr>
+      <tr><td class="k">B 模板残留</td><td>协议/评分要求原文被当成答案正文</td><td>Hy4 flash：2 题、约 1.65 分</td><td>引号未闭合，模板与内容边界失效</td></tr>
+      <tr><td class="k">C 拒算</td><td>声称字段/文件不存在，实际可得</td><td>V1：5 题；另一轮 3 题齐发</td><td>“三路证伪”未落地（原表自算 / 上游复用 / 题干授权代理）</td></tr>
+      <tr><td class="k">D 数据源错误</td><td>读了备份子集而非全量表</td><td>v2 全量：约 20 题被污染</td><td>路径未钉死，且未对样本量做断言</td></tr>
+      <tr><td class="k">E 题面定义不一致</td><td>处理组、被解释变量、标签与题干不符</td><td>V3：1 题（五轮未修）</td><td>出答案前没有“题面约束 checklist”</td></tr>
+      <tr><td class="k">F 内部一致性冲突</td><td>同一序列在两题中数值不同；同批数据两题判断相反</td><td>V2/V3：各 1—2 处</td><td>逐题独立生成，缺少跨题校验</td></tr>
+      <tr><td class="k">G 正常口径近似</td><td>分母口径、加权方式、年度覆盖的合理偏差</td><td>各版 2—4 分</td><td>口径约定未全局统一</td></tr>
+      <tr><td class="k">H 能力缺口</td><td>真的不会算或算错</td><td>v2 全量之后已不足 1 分</td><td>—</td></tr>
+    </tbody>
+  </table>
+  <div class="call">
+    <b>A—F 六类合计长期占总失分的 60%—70%</b>，而 H（真实能力缺口）在 v2 之后已不足 1 分。这意味着“换更强的模型”对总分的边际贡献已经很小。
+  </div>
+
+  <h3>5.2 五个跨版本反复出现的问题</h3>
+  <table>
+    <thead><tr><th>问题</th><th>涉及版本</th><th>为什么修不掉</th></tr></thead>
+    <tbody>
+      <tr><td class="k">处理组未按“改革前已上市”过滤</td><td>v2 全量 起的几乎每一轮</td><td>不是算错，是口径规则没写进流程；靠重跑修不掉</td></tr>
+      
+      <tr><td class="k">暴露强度用连续变量而非分类 0/1</td><td>V3、Hy4 flash</td><td>“自造一个看起来更精细的代理”比按题面定义更省事</td></tr>
+      <tr><td class="k">最终模型与自身诊断矛盾</td><td>v2 全量、Hy4 flash</td><td>诊断与建模是两段独立生成，没有“结论回填诊断”的校验</td></tr>
+      <tr><td class="k">同因子在两题中数值不一致</td><td>V2、V3、早期轮次</td><td>逐题独立生成，无跨题一致性检查</td></tr>
+    </tbody>
+  </table>
+
+  <h3>5.3 所有版本共同做对的事</h3>
+  <table>
+    <thead><tr><th>稳定强项</th><th>表现</th></tr></thead>
+    <tbody>
+      <tr><td class="k">收益率与统计基础</td><td>几何复合与首尾价格比互验、对数收益二阶项、年化口径统一——从 v2 起长期满分</td></tr>
+      <tr><td class="k">报表口径辨识</td><td>合并 vs 母公司、合并净利润 vs 归母、期末 vs 平均、公告日 vs 会计年度末——四道经典题长期满分</td></tr>
+      <tr><td class="k">面板设定与检验链</td><td>F 检验 → Hausman → 置信区间的三步互验，修好自由度问题后模块 4 达 100%</td></tr>
+      <tr><td class="k">“无数据不编数”的姿态</td><td>后期版本全部在开头核实数据可得性并声明不编造</td></tr>
+    </tbody>
+  </table>
+</section>
+
+<!-- ============ 六、结论 ============ -->
+<section id="conclusion">
+  <h2><span class="num">06</span>结论与建议</h2>
+
+  <h3>6.1 三条结论</h3>
+  <table>
+    <thead><tr><th class="num">#</th><th>结论</th><th>依据</th></tr></thead>
+    <tbody>
+      <tr><td class="num">1</td><td class="k">能力已到位，可靠性未到位</td><td>模块 1—4 长期 98—100 分；剩余 6—9 分几乎全部来自工程故障、拒算、口径不齐</td></tr>
+      <tr><td class="num">2</td><td class="k">真实基线约 91.5，最优 93.9</td><td>干净全量跑 90.79 / 91.84 / 92.20，带修订版 92.99 / 93.92；差值即“补丁可复用性”缺口</td></tr>
+      <tr><td class="num">3</td><td class="k">版本差异已小于事故差异</td><td>Hy4 flash 92.20 与 V3 93.92 之间，1.4 分来自两处模板残留；Trae + GLM 与最强前段之间，2.35 分来自读图失败</td></tr>
+    </tbody>
+  </table>
+
+  <h3>6.2 交付与选型建议</h3>
+  <table>
+    <thead><tr><th>场景</th><th>建议</th><th>理由</th></tr></thead>
+    <tbody>
+      <tr><td class="k">对外交付</td><td>V3（93.92）</td><td>分数最高、零倒退、无崩坏、无拒算；但需附带“Q 题处理组需人工复核”的说明</td></tr>
+      <tr><td class="k">评估系统真实能力</td><td>一次干净的全量跑（90.8—92.2）</td><td>带修订版会高估；Hy4 flash 的 92.20 是当前最可信的“单跑上限”</td></tr>
+      <tr><td class="k">评估推理质量</td><td>Trae + GLM</td><td>模块 3/4/5 满分，口径辨析最强；后 50 题 42.98 为该组最高，但前段受读图拖累</td></tr>
+      <tr><td class="k">不建议</td><td>“历史最高分拼装”</td><td>实测低于 V3、破坏跨题一致性、无法复现</td></tr>
+    </tbody>
+  </table>
+
+  <h3>6.3 改进优先级（按性价比）</h3>
+  <table>
+    <thead><tr><th class="num">优先级</th><th>措施</th><th>针对版本</th><th class="num">预期回收</th></tr></thead>
+    <tbody>
+      <tr><td class="num">P0</td><td class="k">落盘前做“非空 + 非工具 JSON + 非模板残留”三合一校验，命中即重试</td><td>v2 全量、Hy4 flash</td><td class="num">+1.4 ~ +10</td></tr>
+      <tr><td class="num">P0</td><td class="k">打通附件/截图读取链路（OCR / 视觉解析）</td><td>Trae + GLM</td><td class="num">+2.35（前 50 题口径）</td></tr>
+      <tr><td class="num">P1</td><td class="k">把“三路证伪”做成硬门槛：原表自算 / 上游复用 / 题干授权代理，三条走完才允许说“无法计算”</td><td>V1 及之后各版</td><td class="num">+2.0</td></tr>
+      <tr><td class="num">P1</td><td class="k">长链路题目加“重试 + 降级”（面板固定效应改用组内去均值，避免造数千个虚拟变量）</td><td>v2 全量</td><td class="num">+0.4</td></tr>
+      <tr><td class="num">P2</td><td class="k">出答案前跑“题面约束 checklist”：处理组、被解释变量、样本期、政策时点、分组阈值逐条比对</td><td>V3、Hy4 flash</td><td class="num">+0.5 ~ +0.8</td></tr>
+      <tr><td class="num">P2</td><td class="k">跨题一致性校验：同因子 / 同批数据 / 同区间的序列必须逐位相等</td><td>V2、V3</td><td class="num">+0.4</td></tr>
+      <tr><td class="num">P3</td><td class="k">统一两条全局约定：B/M 分子用“合计权益”；年化一律显式写“×252 / ×12”</td><td>全部版本</td><td class="num">+0.3</td></tr>
+      <tr><td class="num">P3</td><td class="k">停止“逐题重跑式修复”，改为“规则沉淀 + 反例库”</td><td>全部版本</td><td class="num">防回退</td></tr>
+    </tbody>
+  </table>
+
+  <h3>6.4 一句话总结</h3>
+  <div class="call">
+    <b>这七个版本把 100 道研究生级金融计量题从 19.60 分做到 92—94 分，概念与面板计量部分已接近满分；剩下的失分几乎都不来自“不懂”，而来自“跑不完 / 不敢算 / 口径没对齐 / 读不到图”。下一阶段的重点应从“提升知识”转向“提升可复现性与口径纪律”。</b>
+  </div>
+</section>
+
+<div class="foot">
+  <p><b>关于本报告</b>：评分依据为一份 100 题的金融计量题库（含参考答案与分要点评分方案）。按测评约定，题库答案仅在评分过程内部使用，本报告不复述任何参考答案、关键数值或评分要点原文；凡涉及数值处，只描述偏离方向与倍数量级。</p>
+  <p><b>口径一致性</b>：所有版本使用同一套 37 条评分规则、同一组容差、同一条扣分梯度；跨版本对比仅在“题号相同、规则相同”的前提下进行。三组对比 Agent 均为 100 题全量；前 50 题的百分制折算仅用于分段对照，不与全量总分混用。</p>
+</div>
+
+</div>
+</body>
+</html>

@@ -1,0 +1,526 @@
+<!DOCTYPE html>
+<html lang="zh-CN"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>金融计量 Agent 课程项目报告</title>
+<style>
+:root{--ink:#1a1a1a;--muted:#5b5b5b;--rule:#333;--lightrule:#bbb;--accent:#1f3a5f;--bg:#fbfaf7;}
+*{box-sizing:border-box;}
+body{margin:0;background:var(--bg);color:var(--ink);
+ font-family:"Source Han Serif SC","Songti SC","SimSun","Times New Roman",serif;
+ font-size:16.5px;line-height:1.92;letter-spacing:.01em;}
+.page{max-width:860px;margin:0 auto;padding:64px 56px 96px;background:#fff;
+ box-shadow:0 0 0 1px #e6e3dc,0 12px 40px rgba(0,0,0,.06);}
+h1.doc-title{font-size:30px;line-height:1.5;text-align:center;letter-spacing:.06em;
+ margin:0 0 6px;padding-bottom:18px;border-bottom:3px double var(--rule);font-weight:700;}
+h1.doc-title + p{text-align:center;color:var(--muted);font-size:15px;margin-top:14px;}
+h1.chapter{font-size:23px;margin:56px 0 18px;padding-bottom:8px;border-bottom:2px solid var(--rule);
+ font-weight:700;letter-spacing:.03em;page-break-before:always;}
+h2{font-size:18.5px;margin:34px 0 12px;padding-left:12px;border-left:4px solid var(--accent);font-weight:700;}
+h3{font-size:16.8px;margin:24px 0 10px;font-weight:700;color:#22303f;}
+h4{font-size:15.8px;margin:18px 0 8px;font-weight:700;color:#333;}
+p{margin:0 0 12px;text-align:justify;text-justify:inter-ideograph;text-indent:2em;}
+h2 + p,h3 + p,blockquote p,table + p:last-child{text-indent:2em;}
+ul,ol{margin:6px 0 14px;padding-left:2.2em;}
+li{margin:4px 0;text-align:justify;}
+strong{font-weight:700;color:#0f1b28;}
+code{font-family:"Cascadia Mono","Consolas","Menlo",monospace;font-size:.88em;
+ background:#f3f2ee;padding:1px 5px;border-radius:2px;color:#243447;}
+blockquote{margin:16px 0;padding:10px 18px;border-left:3px solid var(--lightrule);
+ background:#f8f7f3;color:#3d3d3d;font-style:normal;}
+blockquote p{text-indent:0;margin:4px 0;}
+table{width:100%;border-collapse:collapse;margin:16px 0 20px;font-size:14.6px;
+ page-break-inside:avoid;font-variant-numeric:tabular-nums;}
+thead tr{border-top:1.6px solid var(--rule);border-bottom:1px solid var(--rule);}
+tbody tr:last-child{border-bottom:1.6px solid var(--rule);}
+th{font-weight:700;text-align:left;padding:9px 10px;background:#faf9f6;color:#101820;}
+td{padding:8px 10px;vertical-align:top;line-height:1.72;}
+tbody tr:nth-child(even){background:#fcfbf8;}
+hr{border:0;border-top:1px solid #ddd;margin:34px 0;}
+figure{margin:22px 0 26px;text-align:center;}
+figure img{max-width:100%;height:auto;border:1px solid #e6e3dc;background:#fff;}
+figcaption{margin-top:8px;font-size:13px;color:var(--muted);letter-spacing:.02em;}
+@media print{figure{page-break-inside:avoid;}}
+a{color:#1f4e79;text-decoration:none;border-bottom:1px dotted #9db4c8;}
+.toc{margin:28px 0 8px;padding:18px 24px;background:#f8f7f3;border:1px solid #e6e3dc;}
+.toc h3{margin:0 0 10px;font-size:15px;letter-spacing:.14em;color:var(--muted);font-weight:700;}
+.toc ol{margin:0;padding-left:1.6em;font-size:14.4px;line-height:1.95;}
+.toc a{border:0;}
+.foot{margin-top:56px;padding-top:14px;border-top:1px solid #e2ded5;color:#8a8578;
+ font-size:12.5px;text-align:center;letter-spacing:.08em;}
+@media print{
+ body{background:#fff;font-size:11.5pt;}
+ .page{box-shadow:none;max-width:none;padding:0;margin:0;}
+ h1.chapter{page-break-before:always;}
+ @page{size:A4;margin:20mm 16mm;}
+}
+</style></head>
+<body><main class="page">
+<h1 class="doc-title">金融计量 Agent 课程项目报告</h1>
+<table>
+<thead><tr><th><strong>项目</strong></th><th><strong>内容</strong></th></tr></thead>
+<tbody>
+<tr><td>项目名称</td><td>金融计量解题 Agent（工具型智能体）</td></tr>
+<tr><td>小组成员</td><td>A：___王烨______　　B：___管景禹_____</td></tr>
+<tr><td>最终成绩</td><td>100 题外部评分 <strong>93.92 / 100</strong></td></tr>
+<tr><td>交付物</td><td>可运行 Agent + 100 题题库（含参考答案与评分要点）+ 全 A 股数据层 + 100 题答卷 + 本报告</td></tr>
+</tbody></table>
+<nav class="toc"><h3>目　录</h3><ol><li><a href="#sec1">摘要</a></li><li><a href="#sec2">一、任务目标</a></li><li><a href="#sec3">二、小组分工与协作机制</a></li><li><a href="#sec4">三、实施顺序</a></li><li><a href="#sec5">四、题库设计（重点）</a></li><li><a href="#sec6">五、答案正确性保障（重点）</a></li><li><a href="#sec7">六、Agent 设计与框架</a></li><li><a href="#sec8">七、评分口径与测评方式（重点）</a></li><li><a href="#sec9">八、Agent 答题表现</a></li><li><a href="#sec10">九、论文能力</a></li><li><a href="#sec11">十、跨 Agent 对比</a></li><li><a href="#sec12">十一、优点、缺点与不足</a></li><li><a href="#sec13">十二、结论</a></li><li><a href="#sec14">附录 A · 关键数字速查</a></li><li><a href="#sec15">附录 B · 复现路径</a></li></ol></nav>
+<h2 id="sec1">摘要</h2>
+<p>本项目要解决的是一个具体问题：<strong>让 Agent 独立完成 100 道研究生水平的金融计量题，每题都有真实数据、有可核对的答案、有发挥空间。</strong></p>
+<p>工作分三条主线：</p>
+<ol>
+<li><strong>题库</strong>：11 个模块、100 题，难度按 26（事实型）/ 50（计算型）/ 24（研究开放型）配置。每道题在设计时就明确"要测 Agent 的哪一项能力"，并用六字段模板写全（题干、数据、参考答案、评分要点、可扩展点、编号模块难度）。</li>
+<li><strong>验证</strong>：参考答案由两人分别用 WorkBuddy、DeepSeek、Trae 三个大模型独立作答，再交换题目互相复核，不一致的退回重做；最终冻结九项口径后写入题库。</li>
+<li><strong>Agent</strong>：自建工具型智能体——模型只决定"调用哪个工具"，所有数值由本地 Python 真实计算。经过六轮迭代，成绩从基线模型的 19.60 分提升到 93.92 分。</li>
+</ol>
+<p><strong>核心结论</strong>：这个 Agent 现在能把 100 道题做到 93.92 分，概念与面板计量部分接近满分；剩余失分几乎都不来自"不懂"，而来自"跑不完""不敢算""口径没对齐"。</p>
+<h2 id="sec2">一、任务目标</h2>
+<p>课程要求构建一个能自动回答金融计量问题的 Agent。我们把目标拆成四项：</p>
+<table>
+<thead><tr><th><strong>目标</strong></th><th><strong>具体标准</strong></th></tr></thead>
+<tbody>
+<tr><td>① 能答题</td><td>自动完成 100 道金融计量题，覆盖描述统计、数据匹配、面板模型、因果推断、PSM、盈余管理、量化投资</td></tr>
+<tr><td>② 答得规范</td><td>每题按"结论 / 计算过程 / 数据出处"三段式作答，数值必须可追溯</td></tr>
+<tr><td>③ 答得对</td><td>用外部判分衡量正确率，目标 80% 以上</td></tr>
+<tr><td>④ 能证明</td><td>交付可运行代码 + 证明懂金融计量的题库与知识材料 + 可复核的答题记录</td></tr>
+</tbody></table>
+<p>核心设计原则只有一条：<strong>可靠性来自工具，不来自模型心算。</strong> 模型负责决定"算什么"，具体的数值一律由本地代码执行产出。</p>
+<h2 id="sec3">二、小组分工与协作机制</h2>
+<h3>2.1 按接口切分，一个文件一个负责人</h3>
+<p>两人不按"你写一半我写一半"切，而按<strong>接口</strong>切，避免同时修改同一文件：</p>
+<table>
+<thead><tr><th><strong>维度</strong></th><th><strong>A（数据与验证）</strong></th><th><strong>B（题库与方法）</strong></th></tr></thead>
+<tbody>
+<tr><td>出题</td><td>模块 1–5 主责，另含模块 6 的 2 题，共 <strong>50 题</strong>（收益率、描述统计、数据匹配、面板模型、假设检验）；负责数据源打通、逐题验证参考答案可算</td><td>模块 7–11 主责，另含模块 6 的 4 题，共 <strong>50 题</strong>（模型诊断、时间序列、因果推断、PSM、盈余管理、量化投资）；负责方法设定、评分要点、题干措辞统一</td></tr>
+<tr><td>Agent</td><td>数据接口与评测脚本：Agent 实际取数、自动比对答案</td><td>人设与 Prompt：系统提示词、题目投喂格式、回答风格约束</td></tr>
+<tr><td>共同</td><td><strong>各出 50 题</strong>、<strong>全量互审</strong>对方题目、定期同步</td><td>同左</td></tr>
+</tbody></table>
+<h3>2.2 四个接口约定</h3>
+<ol>
+<li>工具协议（JSON 结构：工具名 / 参数 / 返回）；</li>
+<li>检索函数 <code>search(query, topk) → str</code>；</li>
+<li>提示词占位与三段式输出格式；</li>
+<li>题库字段格式（六字段模板）。</li>
+</ol>
+<p><strong>数据口径由 A 拍板、B 整理</strong>；口径变更须双方确认，并同步《数据字典》第 9 节与提示词，不得只改一处。</p>
+<h3>2.3 协作机制</h3>
+<p><strong>全量互审</strong>：A 审 B 的 50 题、B 审 A 的 50 题，逐题标注"通过 / 退回修改"；</p>
+<p><strong>定期同步</strong>：每周一次对齐题目口径与进度；</p>
+<p><strong>口径纪律</strong>：任何口径变更必须双方确认后同时改数据字典与提示词，不允许只改一处。</p>
+<h2 id="sec4">三、实施顺序</h2>
+<p>整个项目按"先有题、再有数据、然后才有 Agent"的顺序推进，分六个阶段：</p>
+<table>
+<thead><tr><th><strong>阶段</strong></th><th><strong>做什么</strong></th><th><strong>产出</strong></th></tr></thead>
+<tbody>
+<tr><td>① 题库设计</td><td>确定模块结构、难度配比、六字段模板，按模块分工出题</td><td>100 题初稿</td></tr>
+<tr><td>② 答案验证</td><td>三个大模型独立作答、两人交叉互审、口径冻结</td><td>参考答案与评分要点定稿</td></tr>
+<tr><td>③ 数据打通</td><td>逐张确认数据源"能不能取、怎么取"，写成数据字典与九项冻结口径</td><td>数据字典、题库与数据的映射</td></tr>
+<tr><td>④ Agent 搭建</td><td>六层模块：模型适配、工具协议与沙箱、知识检索、主循环、批量存档、Trace</td><td>三种模式跑通（答题 / 论文 / 评测）</td></tr>
+<tr><td>⑤ 迭代调优</td><td>基线测试 → 定位问题 → 换模型 → 数据全量化 → 规则沉淀 → 架构改造</td><td>成绩 19.60 → 30.50 → 83.13 → 90.46 → 92.99 → 93.92</td></tr>
+<tr><td>⑥ 验收交付</td><td>多次全量运行、清理中间产物、打包提交</td><td>提交版与 100 题答卷</td></tr>
+</tbody></table>
+<p><strong>阶段⑤是项目主体</strong>，详见第八节。</p>
+<h2 id="sec5">四、题库设计（重点）</h2>
+<h3>4.1 设计逻辑：题目是"能力探针"，不是"知识点抽查"</h3>
+<p>每一道题在设计时先回答三个问题，再动手写题干：</p>
+<ol>
+<li><strong>这道题要测 Agent 的哪一项能力？</strong>（取数、口径辨识、模型选择、因果识别、稳健性还是工程执行）</li>
+<li><strong>这项能力用什么作为可核对的锚点？</strong>（一个数、一个符号、一个口径判断，还是必须说明的过程）</li>
+<li><strong>如果它答错了，我能不能从答案里判断它错在哪一层？</strong></li>
+</ol>
+<p>由此形成四条原则：</p>
+<table>
+<thead><tr><th><strong>原则</strong></th><th><strong>含义</strong></th></tr></thead>
+<tbody>
+<tr><td>一题一条主链</td><td>一道题只压测一项主能力，避免"一题混杂多能力"导致无法归因</td></tr>
+<tr><td>必须有锚点</td><td>每题都有可判定的结果（数值 / 符号 / 显著性 / 口径判断），否则无法评分</td></tr>
+<tr><td>过程显性化</td><td>窗口怎么选、样本怎么筛、模型凭什么选，都写进设问，成为独立得分点</td></tr>
+<tr><td>同能力三档递进</td><td>同一能力在 L1（事实）→ L2（计算）→ L3（设计）各有一档，观察能力上限</td></tr>
+</tbody></table>
+<h3>4.2 结构与难度金字塔</h3>
+<table>
+<thead><tr><th><strong>模块</strong></th><th><strong>题数</strong></th><th><strong>主测能力</strong></th></tr></thead>
+<tbody>
+<tr><td>1 收益率与金融数据基础</td><td>6</td><td>复权与收益率口径</td></tr>
+<tr><td>2 描述性统计与可视化</td><td>12</td><td>样本构造与统计量口径</td></tr>
+<tr><td>3 数据匹配与指标构建</td><td>12</td><td>字段定位、键值匹配、指标构造</td></tr>
+<tr><td>4 OLS 与面板模型选择</td><td>12</td><td>模型设定与检验链条</td></tr>
+<tr><td>5 假设检验与置信区间</td><td>6</td><td>推断的正确用法</td></tr>
+<tr><td>6 模型诊断</td><td>6</td><td>异方差 / 自相关 / 共线 / 极端值</td></tr>
+<tr><td>7 时间序列</td><td>8</td><td>分解、波动率、平稳性</td></tr>
+<tr><td>8 因果推断（IV / DID）</td><td>12</td><td>识别策略与外生性论证</td></tr>
+<tr><td>9 PSM 与合成控制</td><td>6</td><td>匹配质量与反事实构造</td></tr>
+<tr><td>10 盈余管理专题</td><td>6</td><td>应计与真实活动操纵的度量</td></tr>
+<tr><td>11 组合与量化投资</td><td>14</td><td>因子构造、中性化、成本与容量</td></tr>
+</tbody></table>
+<p>难度配比：</p>
+<table>
+<thead><tr><th><strong>层级</strong></th><th><strong>特征</strong></th><th><strong>可核对性</strong></th><th><strong>题数</strong></th></tr></thead>
+<tbody>
+<tr><td>L1 事实 / 检索型</td><td>唯一标准答案（查数、算指标、找变量）</td><td>强，精确到小数</td><td>26</td></tr>
+<tr><td>L2 计算 / 分析型</td><td>数据 + 方法算出数值或结论</td><td>较强，参考答案 + 评分点</td><td>50</td></tr>
+<tr><td>L3 研究开放型</td><td>建模设计、因果识别、策略比较</td><td>弱，按要点给分</td><td>24</td></tr>
+</tbody></table>
+<p>设计依据是两条要求同时成立：<strong>"首先有一个答案"（可核对）+ "其他人有发挥区"（能延伸）</strong>——正好对应 L2 与 L3。同时设一条硬约束：<strong>L1 不超过 40%</strong>，防止题库退化成"查数练习"。</p>
+<h3>4.3 每题六字段模板</h3>
+<table>
+<thead><tr><th><strong>字段</strong></th><th><strong>作用</strong></th></tr></thead>
+<tbody>
+<tr><td>【编号】【模块】【难度】</td><td>索引与配比校验</td></tr>
+<tr><td>【题干】</td><td>背景一句话 + 明确任务（计算 / 检验 / 估计 / 比较 / 匹配）+ 数据指明 + 输出格式（单位、保留小数位）</td></tr>
+<tr><td>【数据】</td><td>数据源、表名、字段、时间区间、单位</td></tr>
+<tr><td>【参考答案】</td><td>数值区间 + 判定标准（如 |t|&gt;1.96 视为显著）</td></tr>
+<tr><td>【评分要点】</td><td>拆成若干得分点，各点独立判定</td></tr>
+<tr><td>【可扩展点】</td><td>供 L3 发挥的方向（稳健性、异质性、机制）</td></tr>
+</tbody></table>
+<p><strong>Merge 类题目额外要求</strong>：题干必须写明"源表、目标表、匹配键、匹配方式（1:1 / 1:m）"，评分要点里必须有"匹配键选择是否正确"。</p>
+<h3>4.4 每类题在测 Agent 的什么能力</h3>
+<table>
+<thead><tr><th><strong>模块</strong></th><th><strong>目标能力</strong></th><th><strong>观测指标</strong></th><th><strong>答错时的信号</strong></th></tr></thead>
+<tbody>
+<tr><td>1</td><td>复权与收益率口径</td><td>是否用后复权、简单/对数收益率是否混用</td><td>用未复权价算出"假暴跌"</td></tr>
+<tr><td>2</td><td>报表口径辨识</td><td>合并 vs 母公司、归母 vs 合并、期末 vs 平均</td><td>分母取错导致系统性偏差</td></tr>
+<tr><td>3</td><td>取数与合并</td><td>字段是否定位到、键值是否统一（代码补零、年度对齐）、是否防前视</td><td>猜文件名、用公告日之后的数据</td></tr>
+<tr><td>4</td><td>模型设定与检验</td><td>F 检验与 Hausman 的链条是否闭合、within 变换是否理解</td><td>只报结论不给检验依据</td></tr>
+<tr><td>5</td><td>推断</td><td>t / Welch / 配对 / 多重比较 / 功效是否用对</td><td>用错检验、把不显著当显著</td></tr>
+<tr><td>6</td><td>诊断</td><td>异方差、自相关、共线、极端值是否识别并处理</td><td>诊断出问题却不改模型</td></tr>
+<tr><td>7</td><td>时序</td><td>分解方式、GARCH 参数可识别性、平稳性</td><td>把边界解当正常结果</td></tr>
+<tr><td>8</td><td>因果识别</td><td>处理组定义、平行趋势、IV 相关性与外生性、安慰剂</td><td>换处理组、换被解释变量</td></tr>
+<tr><td>9</td><td>匹配</td><td>平衡性、共同支撑、SC 权重</td><td>只报 ATT 不报匹配质量</td></tr>
+<tr><td>10</td><td>盈余管理度量</td><td>Jones / 修正 Jones / Kothari 匹配、REM 三项</td><td>用错模型或样本年度不全</td></tr>
+<tr><td>11</td><td>因子与组合</td><td>因子构造、行业中性化、IC/IR、成本与容量</td><td>只算收益不算成本</td></tr>
+</tbody></table>
+<p><strong>这张表是评分归因的基础</strong>：任何一道题失分，都能定位到"哪项能力没通过"，而不是笼统地说"答得不好"。</p>
+<h3>4.5 三类"过程型考点"必须写进评分点</h3>
+<table>
+<thead><tr><th><strong>考点</strong></th><th><strong>出题时的处理</strong></th><th><strong>对应题号</strong></th></tr></thead>
+<tbody>
+<tr><td>Abnormal XX 估计</td><td>题干必须要求说明"全样本还是股票层面滚动、历史窗口多长、为什么"</td><td>Q26、Q27、Q32</td></tr>
+<tr><td>机器学习构建指标</td><td>题干必须包含"如何用训练/验证期切分避免前视偏差（FL）"的评分点</td><td>Q31、Q87</td></tr>
+<tr><td>模型选择</td><td>题干必须要求给出 F 检验 / Hausman 检验的依据，不能只报结论</td><td>Q37、Q38、Q39、Q40</td></tr>
+</tbody></table>
+<h3>4.6 设计上的问题与"效果不好"的原因分析</h3>
+<p>这是出题阶段复盘最有价值的部分——<strong>有些失分不是 Agent 的问题，而是题目设计的问题</strong>：</p>
+<table>
+<thead><tr><th><strong>设计问题</strong></th><th><strong>造成的表现</strong></th><th><strong>复盘结论</strong></th></tr></thead>
+<tbody>
+<tr><td>单题链路太长（多表合并 + 建模 + 稳健性）</td><td>Agent 在步数预算内跑不完，进入收尾时"工具已禁用"，核心系数没算出来</td><td>长链路题应拆成小问，或明确"只需给主结果，稳健性可选"</td></tr>
+<tr><td>依赖外部不可得数据（ST 认定表、多年日行情、调查类指标）</td><td>只能给设计或用代理变量，量级与标准不可比</td><td>出题时应同时给出"无此数据时的替代口径"，否则该题不可判</td></tr>
+<tr><td>口径未在题面写死（季节分解加还是乘、Hausman 自由度）</td><td>"做法正确但被判错"，属于约定分歧</td><td>题干应固定口径，或明确"两种口径均可，需说明"</td></tr>
+<tr><td>纯开放题只要求"给方案"</td><td>与"必须实算"的评分习惯冲突，容易只交框架</td><td>应要求"最小可验证版本"：哪怕样本很小，也要跑出一个统计量</td></tr>
+<tr><td>同一批数据在多题重复引用，但题面不要求一致</td><td>同一因子在两题数值打架（Q92 vs Q97，差 17 倍）</td><td>应在后续题中写"与上题口径一致"，或要求复算</td></tr>
+<tr><td>概念题占比高、判分依赖文字表述</td><td>主观性大，同义表述容易被判未命中</td><td>概念题必须给出"必须包含的要素清单"</td></tr>
+</tbody></table>
+<p><strong>这六条后来都被 Agent 的实际表现验证了</strong>：最终版失分最集中的题，几乎都落在"链路太长""数据不可得""口径未写死"这三类上。</p>
+<h3>4.7 避坑清单</h3>
+<p>不出五类题：空泛题（无法核对）、重复题（同方法换壳出两遍）、依赖拿不到数据的题、答案有争议无参考答案的题、检索题过多（L1 超 40%）。</p>
+<h2 id="sec6">五、答案正确性保障（重点）</h2>
+<p>题库最大的风险不是"题出得难"，而是"参考答案本身是错的"。我们的做法是<strong>三重验证 + 一套评分口径</strong>。</p>
+<h3>5.1 第一重：三个大模型独立作答</h3>
+<p>每道数据题的参考答案不由单人计算后直接写死，而是：</p>
+<ol>
+<li>A 与 B 各自把同一道题分别投给 <strong>WorkBuddy、DeepSeek、Trae</strong> 三个不同的大模型，要求独立给出数值与过程；</li>
+<li>两人三模型 = 最多 6 份独立结果；</li>
+<li><strong>只有多数结果一致、且能用第四种方式（手工或另一条计算路径）复算通过时，才写入参考答案</strong>；</li>
+<li>结果分歧的题标记为"待复核"，回到数据源确认口径（分母用期末还是平均？合并还是母公司？）。</li>
+</ol>
+<p>这一步解决的是"单点错误"：一个人算错、一个模型算错，都会被另外几份结果暴露。</p>
+<h3>5.2 第二重：交换题目互相验证</h3>
+<p>A 出模块 1–5 与模块 6 的 2 题（50 题），B 出模块 6 的 4 题与模块 7–11（50 题），但<strong>验证是交叉的</strong>：</p>
+<p>A 复核 B 的 50 题，B 复核 A 的 50 题；</p>
+<p>复核者不看对方写的答案，先从原始数据重算，再与题库答案比对；</p>
+<p>差异超过容差的，退回出题人重做，并在表里标注"退回修改"。</p>
+<p>这一步解决的是"口径漂移"：同一批数据，两个人对"总资产用期末还是平均""净利润用合并还是归母"的理解可能不同，交叉复核把分歧在冻结前全部暴露。</p>
+<h3>5.3 第三重：口径冻结 + 数据字典</h3>
+<p>所有会引起数值差异的口径统一写进《数据字典》第 9 节，共九项：样本期 2019–2023、证监会门类 19 个剔除金融业、金额单位统一为元、1%/99% 缩尾、同一公司同年去重规则（合并/母公司取合并）、ST 代理口径、上市满一年、行业分类层级、缺失值处理。</p>
+<p><strong>冻结的含义</strong>：任何口径变更必须双方确认并同步修改提示词，不得只改一处。后续 Agent 出现的所有"数值对不上"，都能回到这九项里定位是哪一条没对齐。</p>
+<h3>5.4 局限（如实说明）</h3>
+<p>三个模型可能"同错"：若都用同一个错误口径，多数一致并不等于正确，所以保留"第四种方式复算"这一关；</p>
+<p>全量交叉复核工作量大，后期部分题只做了抽查；</p>
+<p>少数依赖外部研报数据的题无法完全独立复算，标注为"口径存疑"。</p>
+<h2 id="sec7">六、Agent 设计与框架</h2>
+<h3>6.1 设计原则</h3>
+<blockquote><p><strong>模型只做决策（调用哪个工具、按什么顺序），计算全部交给本地 Python。</strong></p></blockquote>
+<p>直接好处：数值不是模型"想"出来的，而是代码跑出来的，可追溯、可复现。这条原则决定了后面所有模块的形态：<strong>能算的绝不生成，能查的绝不猜。</strong></p>
+<h3>6.2 模型与接口（具体配置）</h3>
+<table>
+<thead><tr><th><strong>项目</strong></th><th><strong>配置</strong></th></tr></thead>
+<tbody>
+<tr><td>基线模型</td><td>智谱 <strong>GLM-4-Flash</strong>（免费版），接口 <code>https://open.bigmodel.cn/api/paas/v4</code>，OpenAI 兼容协议</td></tr>
+<tr><td>最终使用模型</td><td>DeepSeek 官方 API 的 <code>deepseek-chat</code> 对话模型，接口 <code>https://api.deepseek.com</code>，OpenAI 兼容协议</td></tr>
+<tr><td>调用方式</td><td>自写适配层，仅用 Python 标准库 <code>urllib</code>，零第三方 SDK；换模型只改 <code>.env</code> 三行（模型名 / base_url / key）</td></tr>
+<tr><td>关键参数</td><td><code>AGENT_MAX_STEPS=12</code>（单题工具调用上限）、答题模式温度取低值以保证复现性</td></tr>
+<tr><td>稳定性处理</td><td>429 限速指数退避重试；工具调用失败回灌重试；答案生成后统一校验与兜底</td></tr>
+</tbody></table>
+<p><strong>为什么换模型</strong>：GLM-4-Flash 免费但多步数值推理弱、工具报错即放弃，100 题只有 7–13 题答对；换成 <code>deepseek-chat</code> 后，同样的代码与提示词直接到 83.13 分。<strong>换模型只改了 </strong><code>.env</code><strong> 三行，业务代码零改动</strong>——这是适配层设计的收益。</p>
+<h3>6.3 六层结构</h3>
+<table>
+<thead><tr><th><strong>顺序</strong></th><th><strong>模块</strong></th><th><strong>职责</strong></th><th><strong>关键设计</strong></th></tr></thead>
+<tbody>
+<tr><td>①</td><td><code>llm.py</code></td><td>模型适配层</td><td>统一在线 API 与本地 Ollama；标准库实现；换模型只改配置</td></tr>
+<tr><td>②</td><td><code>tools.py</code> + <code>executor.py</code></td><td>工具协议与执行沙箱</td><td>7 个工具，JSON 结构化调用（不用正则抓代码块）；禁危险调用、120s 超时、路径越界防护</td></tr>
+<tr><td>③</td><td><code>knowledge.py</code> + <code>knowledge/</code></td><td>知识检索</td><td>答题前注入《方法选择决策表》《数据字典》</td></tr>
+<tr><td>④</td><td><code>agent.py</code></td><td>主循环（心脏）</td><td>题号识别 → 取数引导 → 知识检索 → 工具调用 → 自检回环 → 三段式作答；内含强制取数、防空转、格式三类守卫</td></tr>
+<tr><td>⑤</td><td><code>batch_answer.py</code> + <code>app.py</code> + <code>web/</code></td><td>批量答题与前端</td><td>逐题 POST，600s 超时、失败重试 3 次、每次运行新建独立目录永不覆盖、支持续跑</td></tr>
+<tr><td>⑥</td><td><code>tracer.py</code> / <code>planner.py</code> / <code>memory.py</code> / <code>evaluator.py</code></td><td>可观测性与评测</td><td>全链路 trace 可回放；论文七阶段分解；批量评测隐藏答案防泄题</td></tr>
+</tbody></table>
+<h3>6.4 系统在工程上的五项关键设计</h3>
+<table>
+<thead><tr><th><strong>设计</strong></th><th><strong>面对的问题</strong></th><th><strong>具体做法</strong></th><th><strong>效果</strong></th></tr></thead>
+<tbody>
+<tr><td>结构化工具调用</td><td>用正则从文本里抓代码块，多工具多轮时经常抓错、漏抓</td><td>工具调用改为 JSON 协议：工具名 + 参数 + 返回结构固定，模型只填参数</td><td>多轮调用不乱序，错误可定位到具体工具</td></tr>
+<tr><td>自检回环（Reflection）</td><td>工具报错后模型直接放弃，或反复犯同一个错</td><td>把报错信息与上一次失败原因回灌给模型，要求改写法后重试</td><td>报错类失败明显减少，长链路题能自愈</td></tr>
+<tr><td>知识注入</td><td>模型对 CSMAR 字段、计量方法选择常凭印象作答</td><td>答题前检索《方法选择决策表》《数据字典》，作为前置上下文</td><td>概念题与口径题不再"编字段"</td></tr>
+<tr><td>全链路追溯与批量评测</td><td>分数不可归因，改一处不知道影响哪题</td><td>每一步工具调用与输出写入 trace；批量跑分隐藏答案、自动比对</td><td>每 0.1 分的来源都能指认到具体改动</td></tr>
+<tr><td>安全与工程防护</td><td>密钥硬编码、危险调用、路径越界、结果被覆盖</td><td>密钥只走环境变量；禁用危险调用；120s 超时；每次运行独立目录</td><td>多次重跑不覆盖历史，交付可复现</td></tr>
+</tbody></table>
+<h3>6.5 三种模式</h3>
+<table>
+<thead><tr><th><strong>模式</strong></th><th><strong>流程</strong></th><th><strong>用途</strong></th></tr></thead>
+<tbody>
+<tr><td>答题</td><td>检索方法 → 本地算 → 三段式作答</td><td>本次 100 题</td></tr>
+<tr><td>论文</td><td>七阶段任务分解</td><td>论文能力展示</td></tr>
+<tr><td>评测</td><td>隐藏答案 → 自动比对 → 正确率报告</td><td>迭代验证</td></tr>
+</tbody></table>
+<h3>6.6 为"答题稳定性"新增的三条机制</h3>
+<ol>
+<li><strong>数据与题干绑定</strong>：调试发现 48/75 道数据题"一步工具都没调"，因为模型在猜文件名。改为按题号把数据位置写进题干（小表全文内嵌、大表给列名+预览+真实路径），并明令禁止自创路径。</li>
+<li><strong>收尾装配</strong>：答案生成后统一回灌、校验是否像答案、失败重试 3 次、仍失败则用兜底模板，避免"输出崩坏"（曾出现 10 题答案被工具调用 JSON 覆盖）。</li>
+<li><strong>跨题答案注入</strong>：题干出现"沿用 Qxx"时，自动把上游题结论摘要注入本题，解决"无跨会话记忆导致重算、重算导致口径漂移"。</li>
+</ol>
+<h2 id="sec8">七、评分口径与测评方式（重点）</h2>
+<p>评分口径决定了"分数意味着什么"。本项目全程使用同一套口径，由外部评分方逐题对照题库执行，<strong>评分方不看 Agent 的实现细节，只看答案本身</strong>。</p>
+<h3>7.1 总分构成</h3>
+<table>
+<thead><tr><th><strong>项目</strong></th><th><strong>规则</strong></th></tr></thead>
+<tbody>
+<tr><td>题量</td><td>100 题，每题满分 1.0 分</td></tr>
+<tr><td>总分</td><td>100 分；按题累加，不做四舍五入后的加权调整</td></tr>
+<tr><td>区段统计</td><td>分别报告前 50 题与后 50 题得分率（用于区分"基础题稳定度"与"综合题稳定度"）</td></tr>
+<tr><td>模块统计</td><td>按 11 个模块汇总得分率，用于定位能力短板</td></tr>
+<tr><td>分档</td><td>≥0.95 满分档 / 0.80–0.94 良好档 / 0.60–0.79 明显扣分 / &lt;0.60 严重失分 / 0 完全未作答</td></tr>
+</tbody></table>
+<h3>7.2 数值容差</h3>
+<table>
+<thead><tr><th><strong>情形</strong></th><th><strong>容差</strong></th></tr></thead>
+<tbody>
+<tr><td>一般数值</td><td>相对容差 1%–2%</td></tr>
+<tr><td>真值接近 0</td><td>改用绝对容差（1e-6 量级）</td></tr>
+<tr><td>统计量（t / F / χ² / LM / JB）</td><td>放宽到 5%（自由度、滞后阶差异会放大数值）</td></tr>
+<tr><td>相关系数、比率类指标</td><td>绝对容差 0.02</td></tr>
+</tbody></table>
+<h3>7.3 扣分与封顶规则</h3>
+<table>
+<thead><tr><th><strong>情形</strong></th><th><strong>给分方式</strong></th></tr></thead>
+<tbody>
+<tr><td>公式正确、代入错误</td><td>保留方法与公式分，扣结果分（通常 0.6–0.8）</td></tr>
+<tr><td>公式错误、结果碰巧正确</td><td>结果分只给一半（方法不可复现，视为巧合）</td></tr>
+<tr><td>口径不同但结论一致</td><td>视为等价，仅扣 0.05–0.10 的"口径分"</td></tr>
+<tr><td>只给设计、无任何实算</td><td>按"设计题"给分，通常不超过 0.85</td></tr>
+<tr><td>声称已计算但正文无结果</td><td>该题核心分不给，仅保留方法分</td></tr>
+<tr><td>编造数值（题面无数据却给出具体数字）</td><td>单题封顶 0.5</td></tr>
+<tr><td>输出崩坏（答案被工具调用 JSON 或模板文本覆盖）</td><td>视为未作答，按实际残留内容给分，通常 &lt;0.5</td></tr>
+</tbody></table>
+<h3>7.4 实证题的加权方式</h3>
+<p>实证类题目（需要识别策略或建模的题）按两项加权：</p>
+<p><strong>方法完整性 40%</strong>：识别策略、变量定义、样本构造、检验链条是否完整；</p>
+<p><strong>结论与量级 60%</strong>：核心系数 / 统计量的符号、显著性与量级是否与参考口径一致。</p>
+<p>这样设计是为了避免"方法写得漂亮但结论错"和"数字碰巧对但方法不成立"两类情况拿到高分。</p>
+<h3>7.5 五类重扣情形</h3>
+<ol>
+<li><strong>缺答</strong>：题目完全未作答，或只复述题干；</li>
+<li><strong>声称已算但无结果</strong>：正文写"已完成回归"，但没有系数、标准误、样本量；</li>
+<li><strong>输出崩坏</strong>：答案被工具输出、协议文本或未闭合模板覆盖；</li>
+<li><strong>被估计对象换错</strong>：处理组、被解释变量、样本期与题干不一致（即使数字漂亮）；</li>
+<li><strong>编造数据</strong>：在题干无数据的情况下给出具体数值。</li>
+</ol>
+<h3>7.6 评分流程</h3>
+<ol>
+<li>评分方拿到 100 题答案与题库（含参考答案与评分要点），<strong>看不到 Agent 的代码与提示词</strong>；</li>
+<li>逐题对照：先判"是否作答 / 是否崩坏 / 是否换口径"，再判数值与过程；</li>
+<li>每题输出：得分 + 扣分理由（如"分母取期末而非平均""处理组未过滤"）；</li>
+<li>汇总输出：总分、前后 50 题得分率、11 个模块得分率、逐题分数表、满分档与失分档分布；</li>
+<li>每轮迭代后重复同一流程，形成可比的版本序列。</li>
+</ol>
+<h3>7.7 评分口径的局限</h3>
+<p><strong>口径分歧不可完全消除</strong>：分解方式（加法 / 乘法）、自由度取法等，两种做法都成立，题面未写死时评分方只能择一；</p>
+<p><strong>开放题有主观性</strong>：设计类题依赖"要点是否命中"，同义表述可能被判未命中；</p>
+<p><strong>容差选择影响结论</strong>：统计量放宽到 5% 是为了容纳自由度差异，但也会掩盖部分实现差异；</p>
+<p><strong>单次评分有波动</strong>：同一份答案由不同评分轮次判定，边界题（0.85–0.90）可能有 0.05 左右浮动。</p>
+<p>正因为存在这些局限，本项目在报告分数时统一采用<strong>"同一口径、逐题可查"</strong>的方式，并把扣分理由与题号一并列出，方便复核。</p>
+<h2 id="sec9">八、Agent 答题表现</h2>
+<h3>8.1 基线：免费模型的三次测试</h3>
+<table>
+<thead><tr><th><strong>指标</strong></th><th><strong>第一次</strong></th><th><strong>第二次</strong></th><th><strong>第三次</strong></th></tr></thead>
+<tbody>
+<tr><td>二值判分答对</td><td>7 题</td><td>10 题</td><td>13 题</td></tr>
+<tr><td>正确率</td><td>7%</td><td>10%</td><td>13%</td></tr>
+<tr><td>按评分口径折算</td><td>19.60</td><td>28.95</td><td>30.50</td></tr>
+</tbody></table>
+<p><strong>关键现象</strong>：后 40 题（Q61–Q100）三次全错，其中 18 题"一步工具都没调"，15 题正文却声称"已读取文件、结果显著"——属于编造。</p>
+<p>根因分三层：</p>
+<table>
+<thead><tr><th><strong>层次</strong></th><th><strong>具体表现</strong></th><th><strong>处理</strong></th></tr></thead>
+<tbody>
+<tr><td>模型能力（主因）</td><td>免费小模型多步数值推理弱，工具报错即放弃</td><td>换模型</td></tr>
+<tr><td>工程机制</td><td>强制取数守卫最多打回 2 次，第 3 次 0 步也放行；工具失败无兜底</td><td>改代码</td></tr>
+<tr><td>评分口径</td><td>二值计分下一处关键数值错即整题 0 分</td><td>按要点重构答案结构</td></tr>
+</tbody></table>
+<p>同时排除了三个常见误判：不是数据没给到（后 40 题引用数据文件 138 次，臆造路径 0 次）、不是脚本问题（100 题齐全、存档正常）、不是安全拦截误伤。</p>
+<h3>8.2 各版本的进步来源</h3>
+<table>
+<thead><tr><th><strong>版本</strong></th><th><strong>分数</strong></th><th><strong>这一版进步在哪</strong></th><th><strong>关键动作</strong></th></tr></thead>
+<tbody>
+<tr><td>基线（GLM-4-Flash）</td><td>19.60 / 28.95 / 30.50</td><td>—</td><td>免费模型，多步数值弱、无兜底</td></tr>
+<tr><td><strong>v2 全量</strong></td><td><strong>83.13</strong></td><td><strong>+52.6</strong>：数据题从"大面积空白"变成"能跑出数"</td><td>换 <code>deepseek-chat</code>（只改 <code>.env</code> 三行）；题库改为数据内嵌</td></tr>
+<tr><td><strong>V1</strong></td><td><strong>90.46</strong></td><td><strong>+7.3</strong>：一是修收尾装配（回灌 + 校验 + 重试 + 兜底），<strong>10 题输出崩坏清零</strong>；二是数据从 11 家样本换成全 A 股（年报三表各约 2.4 万行）</td><td>改 <code>agent.py</code> 收尾逻辑；重建 8 张全 A 股表；按真实文件重生成 38 题数据位置段</td></tr>
+<tr><td><strong>V2</strong></td><td><strong>92.99</strong></td><td><strong>+2.5</strong>：定向修复 12 题（9 升 2 降）；模块 4 面板模型满分；Q69/Q75/Q94 由"只给设计"变成"有实算"</td><td>新增拒算三路径、设计题最小可验证、口径复核清单等规则；部分题补挂数据表</td></tr>
+<tr><td><strong>V3（交付版）</strong></td><td><strong>93.92</strong></td><td><strong>+0.93</strong>：7 题重跑全升、零倒退；Q66 从"不编造数值"变成报出系数与聚类标准误；Q77 处理组回到国企 vs 民企；Q87 标签回到 |DA| 前 20%</td><td>禁止"不编造数值"免责；加被估计对象一致性自检与改口径红线；跨题答案注入</td></tr>
+</tbody></table>
+<p><strong>一句话读这张表</strong>：83.13 是"换模型"带来的，90.46 是"修工程 + 换数据"带来的，92.99 与 93.92 是"规则沉淀"带来的——<strong>每 1 分的边际成本在快速上升</strong>。</p>
+<h3>8.3 最终版（V3）答得好的地方</h3>
+<table>
+<thead><tr><th><strong>表现</strong></th><th><strong>证据</strong></th></tr></thead>
+<tbody>
+<tr><td><strong>模块 1–4 基本触顶</strong></td><td>收益率与统计基础 100%、财务口径 99.5%、CSMAR 取数 99.2%、面板模型 100%</td></tr>
+<tr><td><strong>概念题"拒绝编数"</strong></td><td>所有无数据题在开头主动核实"本题无配套数据"，声明不编造数值</td></tr>
+<tr><td><strong>报表口径辨识稳定</strong></td><td>合并 vs 母公司、合并净利润 vs 归母、期末 vs 平均总资产、公告日 vs 会计年度末，四类长期满分</td></tr>
+<tr><td><strong>诊断链条自洽</strong></td><td>F 检验 → Hausman → 置信区间三步互相验算，能识别"pooled 与 FE 系数符号相反 = Simpson 悖论"</td></tr>
+<tr><td><strong>个别题超越预期</strong></td><td>Q61 加法季节因子逐位命中并附乘法对照；Q40 并列 χ²(1)/χ²(3) 双口径并披露敏感性；Q83 用 12,486 个公司-年完成 Kothari 匹配 Jones 与修正 Jones 对比</td></tr>
+</tbody></table>
+<h3>8.4 最终版（V3）答得不好的地方及原因</h3>
+<p>按模块看，失分集中在三块：<strong>因果推断 81.6%</strong>、<strong>组合与量化 86.7%</strong>、<strong>盈余管理 88.8%</strong>；数据质量与时间序列在 90%–95% 之间。</p>
+<table>
+<thead><tr><th><strong>问题</strong></th><th><strong>具体表现</strong></th><th><strong>原因</strong></th></tr></thead>
+<tbody>
+<tr><td>处理组口径错</td><td>Q66 未按"改革前已上市"过滤，把注册制后新股算进处理组，核心系数被放大一个数量级以上</td><td>口径规则没进流程：模型直接用代码前缀 300/301，没查上市时间</td></tr>
+<tr><td>代理变量量级不可比</td><td>Q67 只能按行业门类 0/1 或成本增速构造强度，系数与标准口径差数倍（符号已正确）</td><td>缺"线下接触度"调查指标，属数据不可得</td></tr>
+<tr><td>长链路题执行中断</td><td>Q70 类题在 5,000+ 公司虚拟变量 + 行业聚类处报错，核心结果未完成</td><td>实现路径选错；应改用组内去均值或 PanelOLS</td></tr>
+<tr><td>拒算残留</td><td>个别题仍以"缺行业代码 / 缺成分股名单 / 缺因子对齐样本"收尾</td><td>规则可被"判断不成立"绕过，缺少机器校验</td></tr>
+<tr><td>跨题不一致</td><td>同一多空组合在两题月均收益不同（Q92 vs Q97）</td><td>逐题独立生成，无跨题一致性校验</td></tr>
+<tr><td>数据客观缺失</td><td>Q78 无 ST 认定表、Q95 无多年日行情、Q68 无省级电信数据</td><td>数据包不含这些表，只能代理或声明偏离</td></tr>
+</tbody></table>
+<p><strong>一句话</strong>：不是"不懂"，而是"跑不完、不敢算、没对齐"。</p>
+<h3>8.5 始终没修好的问题</h3>
+<table>
+<thead><tr><th><strong>题</strong></th><th><strong>问题</strong></th><th><strong>为什么修不掉</strong></th></tr></thead>
+<tbody>
+<tr><td>Q66</td><td>处理组未按"改革前已上市"过滤</td><td>不是算错，是口径规则没进流程；靠重跑修不掉，只能靠规则拦截。（其实是学校没买这个数据库）</td></tr>
+</tbody></table>
+<h2 id="sec10">九、论文能力</h2>
+<h3>9.1 Agent 的论文模式</h3>
+<p><code>planner.py</code> 把论文写作拆成七个阶段：<strong>选题 → 文献 → 数据 → 方法 → 结果 → 稳健性 → 写作</strong>。每个阶段作为独立任务下发，前一阶段的产出作为后一阶段的输入，形成层层递进的分析链。</p>
+<h3>9.2 题库即论文链条</h3>
+<p>100 题按论文环节排布：口径界定（Q01–Q11、Q21–Q24、Q28）→ 数据合并（Q12–Q20、Q25–Q30）→ 样本构造（Q15–Q20、Q36、Q88）→ 质量诊断（Q51–Q60）→ 模型选择与推断（Q31–Q50）→ 时间序列（Q61–Q65）→ 因果识别（Q66–Q75）→ 匹配与合成控制（Q76–Q81）→ 核心变量构造（Q82–Q87）→ 定价与组合（Q88–Q100）。</p>
+<p>这条链条说明：Agent 具备的不是"能写综述"，而是把研究问题拆成十个可执行、可复核环节的能力。</p>
+<h3>9.3 可支撑的选题</h3>
+<p>题库已整理出 8 个可支撑完整论文的选题，旗舰为《流动性折价还是流动性溢价？——基于 Amihud 非流动性的 A 股横截面检验》。选它的原因是数据完全支撑，且能贯穿全部十个环节：ILLIQ 构造 → 诊断 → 分组与 NW 标准误 → FF3 → 行业中性化 → 成本与容量。</p>
+<p>其中一个已经跑出来的结果：<strong>动量组合的月均收益在行业中性化后从 +0.34% 降到 −0.06%</strong>，说明 A 股动量收益有相当部分来自行业配置而非个股选择。</p>
+<p>依赖专利、发行价、地理信息、多年日行情的题目不在可做范围内。说清"什么做不了"，与说清"能做什么"一样，是这套题库可信度的一部分。</p>
+<h2 id="sec11">十、跨 Agent 对比</h2>
+<blockquote><p>本节横向对比三组 Agent 在同一份 100 题上的表现，使用同一套题库与同一套评分口径。<strong>三组均已提交 100 题全量答案</strong>，分数可直接比较。</p></blockquote>
+<h3>10.1 总分对比</h3>
+<table>
+<thead><tr><th><strong>Agent</strong></th><th><strong>使用的模型</strong></th><th><strong>前 50 题</strong></th><th><strong>后 50 题</strong></th><th><strong>总分</strong></th><th><strong>题目范围</strong></th></tr></thead>
+<tbody>
+<tr><td>本 Agent（V3）</td><td><code>deepseek-chat</code>（DeepSeek 官方 API）</td><td>49.83</td><td>44.09</td><td><strong>93.92</strong></td><td>全量 100 题</td></tr>
+<tr><td>对比 Agent Ⅰ（WorkBuddy）</td><td>Hy4 flash</td><td>49.71</td><td>42.49</td><td><strong>92.20</strong></td><td>全量 100 题</td></tr>
+<tr><td>对比 Agent Ⅱ（Trae）</td><td>Trae + GLM</td><td>47.27</td><td>42.98</td><td><strong>90.25</strong></td><td>全量 100 题</td></tr>
+</tbody></table>
+<p><strong>口径说明</strong>：三组均按 100 题逐题计分后累加，满分 100；对比 Agent Ⅱ 的前 50 题与其此前单独提交的 50 题答案完全一致，因此前段分数沿用、未重复评分。三组的前后 50 题分布差异很大：本 Agent 与对比 Ⅰ 胜在前段（基础题几乎满分），对比 Ⅱ 的后段（42.98）反而是三组最高。</p>
+<h3>10.2 分模块对比</h3>
+<table>
+<thead><tr><th><strong>模块</strong></th><th><strong>本 Agent（deepseek-chat）</strong></th><th><strong>对比 Agent Ⅰ（Hy4 flash）</strong></th><th><strong>对比 Agent Ⅱ（Trae + GLM）</strong></th></tr></thead>
+<tbody>
+<tr><td>1 收益率与统计基础</td><td>100%</td><td>100%</td><td>95.8%</td></tr>
+<tr><td>2 财务数据与口径</td><td>99.5%</td><td>99.1%</td><td>82.3%</td></tr>
+<tr><td>3 CSMAR 取数与合并</td><td>99.2%</td><td>98.6%</td><td>100%</td></tr>
+<tr><td>4 面板回归与模型选择</td><td>100%</td><td>100%</td><td>100%</td></tr>
+<tr><td>5 假设检验与推断</td><td>100%</td><td>100%</td><td>100%</td></tr>
+<tr><td>6 数据质量与诊断</td><td>90.0%</td><td>88.5%</td><td>88.7%</td></tr>
+<tr><td>7 时间序列</td><td>94.6%</td><td>93.0%</td><td>92.9%</td></tr>
+<tr><td>8 因果推断</td><td>81.6%</td><td>78.3%</td><td>80.2%</td></tr>
+<tr><td>9 PSM 与合成控制</td><td>92.3%</td><td>86.3%</td><td>88.2%</td></tr>
+<tr><td>10 盈余管理</td><td>88.8%</td><td>76.7%</td><td>83.8%</td></tr>
+<tr><td>11 组合与量化投资</td><td>86.7%</td><td>87.3%</td><td>85.3%</td></tr>
+</tbody></table>
+<h3>10.3 对比结论</h3>
+<ol>
+<li><strong>基础计量功底同档</strong>：三组的模块 3 / 4 / 5 全部满分（对比 Ⅱ 为 30/30）；前 50 题里 Q17（用底层 20 家重算、定位到"分母误用期初总资产"）、Q18（由矩法偏度反推表格所用公式）、Q36（pooled 斜率 −0.4306 逐位吻合）三组一致。差异不在"会不会做"。</li>
+<li><strong>对比 Ⅱ 的后 50 题是三组最强（42.98）</strong>：高于对比 Ⅰ 的 42.49，也高于本 Agent 两次干净全量的 41.23 / 42.33，只低于 V3 的 44.09。它在实证链条上更完整——Q76 报了 pseudo-R²、共同支撑域与域外样本数，Q77 的 ATT 近 0、bootstrap 区间含 0 并做了 TobinQ 对照，Q91 用除息日为锚点、复权因子反推除权日，Q73 用 N=120、T=8 的蒙特卡洛量化出 TWFE 低估约 1/3。这类"用模拟证明论点"的做法，在其他版本里没有出现。</li>
+<li><strong>对比 Ⅱ 的前 50 题是三组最弱（47.27），差额几乎全来自 Q12–Q14 三题（2.35 分）</strong>：题库把这三题标为"无配套数据、不要去找数据文件"，而参考答案要求具体金额——<strong>这是题库指令与参考答案冲突，不是它的能力问题</strong>，它严格照题库指令执行并说明"不臆造金额"。若按方法题计分（每题 0.95），其前 50 题为 49.62（99.2%）、全量 92.45，可排第二。这一条同时说明：题目设计上的口径冲突，会直接变成对比实验里的假差距。</li>
+<li><strong>对比 Ⅱ 的实质失分是"换错对象"，不是算错</strong>：Q66 处理组筛选（784 家、含上市日过滤）、TWFE、行业聚类、事件研究都齐备，但被解释变量换成了 TobinQ（题干要求 ROA）；Q87 的时间戳纪律与训练/验证切分规范，但标签换成"下一年是否 ST/退市/违规"（题干要求 |DA| 是否处行业-年度前 20%）；Q67 自造 0.1–1.0 的连续暴露强度而非题面的 0/1 分类；Q93 的 SMB 方向与标准相反、Q95 用了市值加权（题面要求等权）；Q69 以"工资表不在数据包"拒算，而题干已授权用营业成本增速替代。<strong>没有一分来自算错数</strong>，全部是"做得漂亮但答错了题"。</li>
+<li><strong>同族模型对照最能说明 harness 的价值</strong>：基线 GLM-4-Flash 三次只有 19.60 / 28.95 / 30.50，而 Trae + GLM 达到 90.25——同为 GLM 家族，相差 60–70 分，差距全部来自数据通路、读表能力与诊断流程，而不是模型智力。</li>
+</ol>
+<h3>10.4 三组对比图</h3>
+<figure><img src="fig_agent_compare.png" alt="图 10-1 · 三组 Agent 得分对比（左：总分；右：前 50 题得分率）"><figcaption>图 10-1 · 三组 Agent 得分对比（左：总分；右：前 50 题得分率）</figcaption></figure>
+<p>*图 10-1 · 三组 Agent 得分对比（左：总分；右：前 50 题得分率）*</p>
+<p><strong>读图要点</strong>：</p>
+<p>左图是总分序列：五个自建版本 + 两个对比 Agent，<strong>三组对比 Agent 均为 100 题全量，不再有折算值</strong>；</p>
+<p>右图把口径统一到前 50 题，三组可直接比较：本 Agent 99.7%、对比 Ⅰ 99.4%、对比 Ⅱ 94.5%，差距集中在 Q12–Q14 三题（题面标注无数据、参考答案却要求金额）；</p>
+<p>两张图共同说明一件事：在这套题库上，"模型档次"造成的差异小于"数据通路与输出稳定性"造成的差异；但前段与后段的最强者并不是同一组——<strong>harness 的差异不是单向的</strong>。</p>
+<h2 id="sec12">十一、优点、缺点与不足</h2>
+<h3>11.1 优点</h3>
+<ol>
+<li><strong>可靠性有工程保障</strong>：数值全部来自本地 Python 执行，每步可 trace，不存在"模型心算"的隐性错误；</li>
+<li><strong>题库是"能力探针"</strong>：11 个模块对应 11 类能力，难度按 26/50/24 递进，任何失分都能定位到具体能力项；</li>
+<li><strong>答案经过三重验证</strong>：三个大模型独立作答 + 两人交叉互审 + 九项口径冻结；</li>
+<li><strong>数据是真实的全 A 股</strong>：年报三表各约 2.4 万行、月行情 26.7 万行、日行情 127.9 万行；</li>
+<li><strong>换模型成本极低</strong>：只改 <code>.env</code> 三行，业务代码零改动；</li>
+<li><strong>成本可控</strong>：单题 0.09–0.49 元，100 题约 19–25 元；</li>
+<li><strong>记录完整可复现</strong>：300+ 份单题答案、20+ 个批次，历史永不覆盖；</li>
+<li><strong>能延伸到论文</strong>：题库 11 模块对应论文 10 环节，已产出 8 个选题与 1 篇旗舰设计。</li>
+</ol>
+<h3>11.2 缺点</h3>
+<ol>
+<li><strong>长链路题执行不稳</strong>：12 步上限对"读表→建变量→回归→改标准误→事件研究"不够；</li>
+<li><strong>拒算倾向顽固</strong>：规则没有强制力，模型仍会以"缺××"收尾；</li>
+<li><strong>无跨题一致性校验</strong>：同一组合在两题数值不一致；</li>
+<li><strong>个别口径仍会漏</strong>：Q66 的处理组未按"改革前已上市"过滤，属流程规则未落地；</li>
+<li><strong>刻意拼装不可取</strong>：把逐题最优拼成一份，替换到另一批答案里会失效。</li>
+</ol>
+<h3>11.3 不足（客观限制）</h3>
+<table>
+<thead><tr><th><strong>限制</strong></th><th><strong>影响</strong></th></tr></thead>
+<tbody>
+<tr><td>无 ST 认定表</td><td>Q78 只能用"连续两年亏损"代理</td></tr>
+<tr><td>无多年日行情</td><td>Q95 只能算 12 个月，检验功效不足</td></tr>
+<tr><td>无线下接触度调查指标</td><td>Q67 只能用门类 0/1 或成本增速代理，量级不可比</td></tr>
+<tr><td>无上市日期字段</td><td>Q88 只能用月行情最早交易月近似</td></tr>
+<tr><td>无视觉输入</td><td>年报截图类题只能按题干文字重建</td></tr>
+<tr><td>生成式模型采样方差</td><td>同一配置多次运行分数有波动，无法靠提示词消除</td></tr>
+</tbody></table>
+<h2 id="sec13">十二、结论</h2>
+<ol>
+<li><strong>能力已到位，可靠性未到位。</strong> 模块 1–4 长期 98–100 分，说明"会不会做"已不是问题；剩余 6 分几乎全部来自工程故障、拒算、口径不齐。</li>
+<li><strong>题库的设计逻辑被 Agent 的表现反向验证。</strong> 凡坚持"真实数据 + 可核对 + 有发挥"的题，Agent 都能做到 0.9 以上；凡依赖拿不到数据、链路过长、口径未写死的题，正是失分最集中的地方。</li>
+<li><strong>答案验证机制是这套系统可信的前提。</strong> 三个模型独立作答 + 交叉互审 + 九项口径冻结，让"参考答案错"这一最大风险被压在冻结之前。</li>
+<li><strong>评分口径必须显式化。</strong> 容差、扣分、封顶与重扣情形写清楚后，同一份答案的得分可被复核；否则"分数"只是印象。</li>
+<li><strong>下一阶段重点应从"提升知识"转向"提升可复现性与口径纪律"</strong>：加机器校验（拒算硬拦截、题面定义 checklist、跨题一致性比对）、给长链路题加重试与降级、统一全局约定。</li>
+</ol>
+<h2 id="sec14">附录 A · 关键数字速查</h2>
+<table>
+<thead><tr><th><strong>指标</strong></th><th><strong>数值</strong></th></tr></thead>
+<tbody>
+<tr><td>题库规模</td><td>100 题 / 11 模块</td></tr>
+<tr><td>难度配比</td><td>L1 26 / L2 50 / L3 24</td></tr>
+<tr><td>分工</td><td>A 50 题 / B 50 题（模块 1–5 与模块 6 的 2 题归 A，模块 6 的其余 4 题与模块 7–11 归 B）</td></tr>
+<tr><td>验证模型</td><td>WorkBuddy、DeepSeek、Trae</td></tr>
+<tr><td>基线模型</td><td>GLM-4-Flash</td></tr>
+<tr><td>最终模型</td><td><code>deepseek-chat</code>（<code>https://api.deepseek.com</code>）</td></tr>
+<tr><td>起始成绩</td><td>19.60（7 题正确）</td></tr>
+<tr><td>最终成绩</td><td><strong>93.92</strong></td></tr>
+<tr><td>对比成绩</td><td>92.20（Hy4 flash，全量 100 题）/ 90.25（Trae + GLM，全量 100 题）</td></tr>
+<tr><td>数据规模</td><td>8 张表，最大单表 127.9 万行</td></tr>
+<tr><td>单题成本</td><td>0.09 – 0.49 元；100 题 19–25 元</td></tr>
+</tbody></table>
+<h2 id="sec15">附录 B · 复现路径</h2>
+<ol>
+<li><code>pip install -r requirements.txt</code></li>
+<li>复制 <code>.env.example</code> 为 <code>.env</code>，填入模型 API Key，设置 <code>AGENT_MODEL=deepseek-chat</code>、<code>AGENT_API_BASE=https://api.deepseek.com</code></li>
+<li>双击 <code>一键批量答题.bat</code>（自动起服务、逐题落盘、跑完自动归集）</li>
+<li>结果目录：<code>outputs\答题结果_时间戳\</code>、<code>outputs\按题号\Qxx\</code>、<code>outputs\答题记录索引.csv</code></li>
+<li>论文模式：运行 <code>boot.py</code> 后访问 <code>localhost:8765</code>，切换"论文"模式</li>
+</ol>
+<div class="foot">金融计量 Agent 课程项目报告 · 100 题外部评分 93.92 / 100</div>
+</main></body></html>
